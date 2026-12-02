@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {
   isMajorBehind,
   majorOf,
+  uniqueByEcosystem,
   uniqueNpmPackages,
 } from "./outdated";
 
@@ -25,6 +26,18 @@ assert.deepEqual(
     10,
   ).map((p) => p.name),
   ["a", "c"],
+);
+
+assert.deepEqual(
+  uniqueByEcosystem(
+    [
+      { name: "Requests", version: "2.0.0", ecosystem: "PyPI" },
+      { name: "requests", version: "2.1.0", ecosystem: "PyPI" },
+      { name: "flask", version: "3.0.0", ecosystem: "PyPI" },
+    ],
+    "PyPI",
+  ).map((p) => p.name),
+  ["Requests", "flask"],
 );
 
 console.log("outdated ok");

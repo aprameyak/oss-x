@@ -15,20 +15,29 @@ export function isMajorBehind(current: string, latest: string): boolean {
   return b > a;
 }
 
-export function uniqueNpmPackages(
+export function uniqueByEcosystem(
   packages: LockedPackage[],
+  ecosystem: LockedPackage["ecosystem"],
   limit = 40,
 ): LockedPackage[] {
   const out: LockedPackage[] = [];
   const seen = new Set<string>();
   for (const pkg of packages) {
-    if (pkg.ecosystem !== "npm") continue;
-    if (seen.has(pkg.name)) continue;
-    seen.add(pkg.name);
+    if (pkg.ecosystem !== ecosystem) continue;
+    const key = pkg.name.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
     out.push(pkg);
     if (out.length >= limit) break;
   }
   return out;
+}
+
+export function uniqueNpmPackages(
+  packages: LockedPackage[],
+  limit = 40,
+): LockedPackage[] {
+  return uniqueByEcosystem(packages, "npm", limit);
 }
 
 export async function fetchNpmLatest(name: string): Promise<string | null> {
@@ -40,6 +49,19 @@ export async function fetchNpmLatest(name: string): Promise<string | null> {
   if (!res.ok) return null;
   const data = (await res.json()) as { version?: string };
   return data.version ?? null;
+}
+
+export async function fetchPypiLatest(name: string): Promise<string | null> {
+  const res = await fetch(
+    `https://pypi.org/pypi/${encodeURIComponent(name)}/json`,
+    {
+      headers: { Accept: "application/json", "User-Agent": "oss-x" },
+      cache: "no-store",
+    },
+  );
+  if (!res.ok) return null;
+  const data = (await res.json()) as { info?: { version?: string } };
+  return data.info?.version ?? null;
 }
 
 export async function countNpmOutdatedMajors(
@@ -56,4 +78,30 @@ export async function countNpmOutdatedMajors(
     }
   }
   return count;
+}
+
+export async function countPypiOutdatedMajors(
+  packages: LockedPackage[],
+): Promise<number> {
+  const targets = uniqueByEcosystem(packages, "PyPI");
+  let count = 0;
+  for (const pkg of targets) {
+    try {
+      const latest = await fetchPypiLatest(pkg.name);
+      if (latest && isMajorBehind(pkg.version, latest)) count += 1;
+    } catch {
+      continue;
+    }
+  }
+  return count;
+}
+
+export async function countOutdatedMajors(
+  packages: LockedPackage[],
+): Promise<number> {
+  const [npm, pypi] = await Promise.all([
+    countNpmOutdatedMajors(packages),
+    countPypiOutdatedMajors(packages),
+  ]);
+  return npm + pypi;
 }
