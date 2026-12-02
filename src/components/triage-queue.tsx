@@ -64,9 +64,7 @@ export function TriageQueue({
   return (
     <div className="flex flex-col gap-3">
       {mode === "sample" ? (
-        <p className="text-sm text-[var(--warn)]">
-          Sample fleet — not your GitHub data.
-        </p>
+        <p className="text-sm text-[var(--warn)]">Sample data</p>
       ) : null}
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-[var(--muted)]">
@@ -107,7 +105,7 @@ export function TriageQueue({
                   ) : null}
                   {scores?.loadFlag === "high" ? (
                     <span className="text-xs font-medium uppercase tracking-wide text-[var(--warn)]">
-                      high load
+                      load
                     </span>
                   ) : null}
                   {snoozed ? (

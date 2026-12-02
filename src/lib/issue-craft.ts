@@ -69,7 +69,7 @@ export async function createGitHubIssue(input: {
       },
       body: JSON.stringify({
         title: input.title.slice(0, 72),
-        body: `${input.body.trim()}\n\n---\nCreated with oss-x after explicit confirm.`,
+        body: input.body.trim(),
         labels,
       }),
       cache: "no-store",

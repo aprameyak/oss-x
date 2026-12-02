@@ -17,7 +17,7 @@ const mono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: "oss-x",
-  description: "Maintainer fleet triage",
+  description: "GitHub repo triage",
 };
 
 export default function RootLayout({

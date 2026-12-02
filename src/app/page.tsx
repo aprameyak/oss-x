@@ -5,11 +5,9 @@ export default function HomePage() {
     <>
       <SiteHeader here="home" />
       <main className="mx-auto flex max-w-3xl flex-col gap-4 px-6 py-16">
-        <h1 className="text-4xl font-semibold tracking-tight">
-          Which repos need you.
-        </h1>
+        <h1 className="text-4xl font-semibold tracking-tight">oss-x</h1>
         <p className="max-w-xl text-[var(--muted)]">
-          Urgency from vulns, review lag, and staleness.
+          Rank your GitHub repos by vulns, review lag, and staleness.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <a
