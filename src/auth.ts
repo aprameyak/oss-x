@@ -7,7 +7,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       clientId: process.env.GITHUB_CLIENT_ID,
       clientSecret: process.env.GITHUB_CLIENT_SECRET,
       authorization: {
-        params: { scope: "read:user public_repo security_events" },
+        params: { scope: "read:user user:email public_repo security_events" },
       },
     }),
   ],
