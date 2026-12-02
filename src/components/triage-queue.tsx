@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { CraftIssueButton } from "@/components/craft-issue";
 import {
   SNOOZE_STORAGE_KEY,
   clearSnooze,
@@ -29,9 +30,11 @@ function writeSnoozes(map: SnoozeMap) {
 export function TriageQueue({
   repos,
   mode,
+  craftEnabled = false,
 }: {
   repos: TrackedRepo[];
   mode: "sample" | "live";
+  craftEnabled?: boolean;
 }) {
   const [snoozes, setSnoozes] = useState<SnoozeMap>({});
   const [showSnoozed, setShowSnoozed] = useState(false);
@@ -147,6 +150,14 @@ export function TriageQueue({
                     Snooze 7d
                   </button>
                 )}
+                <CraftIssueButton
+                  owner={repo.owner}
+                  name={repo.name}
+                  why={scores?.why ?? "maintenance"}
+                  urgency={scores?.urgency ?? 0}
+                  critical={Boolean(scores?.critical)}
+                  enabled={craftEnabled && mode === "live"}
+                />
               </div>
             </li>
           );
