@@ -7,10 +7,7 @@ Node 22 or newer.
 ```sh
 cp .env.example .env.local
 npm ci
-npm test
-npm run typecheck
-npm run lint
-npm run build
+npm run check
 ```
 
 Fill `.env.local` only as needed. Never commit secrets.
@@ -31,7 +28,7 @@ Fill `.env.local` only as needed. Never commit secrets.
 ## Pull requests
 
 - One logical change, with tests when behavior changes.
-- `npm test`, `npm run typecheck`, `npm run lint`, and `npm run build` must pass.
+- `npm run check` must pass.
 - Small commits. Imperative messages, e.g. `fix freshness decay edge`.
 - No code comments that restate the code. No `Co-authored-by` trailers.
 - Do not open GitHub issues or call Gemini from a PR unless that is the change under review — and never without an explicit confirm path.

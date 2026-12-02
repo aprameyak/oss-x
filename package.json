@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx src/lib/scoring.test.ts && tsx src/lib/why.test.ts"
+    "test": "tsx src/lib/scoring.test.ts && tsx src/lib/why.test.ts",
+    "check": "npm test && npm run typecheck && npm run lint && npm run build"
   },
   "dependencies": {
     "next": "^15.5.4",
