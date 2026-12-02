@@ -1,7 +1,7 @@
 export type LockedPackage = {
   name: string;
   version: string;
-  ecosystem: "npm" | "PyPI";
+  ecosystem: "npm" | "PyPI" | "crates.io" | "Go" | "RubyGems";
 };
 
 type NpmLock = {
@@ -65,6 +65,106 @@ export function parseRequirementsTxt(text: string): LockedPackage[] {
     if (seen.has(id)) continue;
     seen.add(id);
     out.push({ name, version, ecosystem: "PyPI" });
+  }
+
+  return out;
+}
+
+export function parseCargoLock(text: string): LockedPackage[] {
+  const out: LockedPackage[] = [];
+  const seen = new Set<string>();
+  let name: string | null = null;
+  let version: string | null = null;
+
+  function flush() {
+    if (!name || !version) {
+      name = null;
+      version = null;
+      return;
+    }
+    const id = `crates.io:${name}@${version}`;
+    if (!seen.has(id)) {
+      seen.add(id);
+      out.push({ name, version, ecosystem: "crates.io" });
+    }
+    name = null;
+    version = null;
+  }
+
+  for (const lineRaw of text.split(/\r?\n/)) {
+    const line = lineRaw.trim();
+    if (line === "[[package]]") {
+      flush();
+      continue;
+    }
+    const nm = line.match(/^name\s*=\s*"([^"]+)"$/);
+    if (nm) {
+      name = nm[1];
+      continue;
+    }
+    const ver = line.match(/^version\s*=\s*"([^"]+)"$/);
+    if (ver) {
+      version = ver[1];
+    }
+  }
+  flush();
+  return out;
+}
+
+export function parseGoSum(text: string): LockedPackage[] {
+  const out: LockedPackage[] = [];
+  const seen = new Set<string>();
+
+  for (const lineRaw of text.split(/\r?\n/)) {
+    const line = lineRaw.trim();
+    if (!line) continue;
+    const parts = line.split(/\s+/);
+    if (parts.length < 2) continue;
+    const name = parts[0];
+    const version = parts[1];
+    if (version.endsWith("/go.mod")) continue;
+    if (!name || !version) continue;
+    const id = `Go:${name}@${version}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    out.push({ name, version, ecosystem: "Go" });
+  }
+
+  return out;
+}
+
+export function parseGemfileLock(text: string): LockedPackage[] {
+  const out: LockedPackage[] = [];
+  const seen = new Set<string>();
+  let inSpecs = false;
+
+  for (const lineRaw of text.split(/\r?\n/)) {
+    const line = lineRaw.replace(/\t/g, "    ");
+    if (/^GEM\s*$/.test(line.trim())) {
+      inSpecs = false;
+      continue;
+    }
+    if (/^PLATFORMS\s*$|^DEPENDENCIES\s*$|^BUNDLED WITH\s*$|^GIT\s*$|^PATH\s*$/.test(
+      line.trim(),
+    )) {
+      inSpecs = false;
+      continue;
+    }
+    if (inSpecs === false && /^\s{2}specs:\s*$/.test(line)) {
+      inSpecs = true;
+      continue;
+    }
+    if (!inSpecs) continue;
+    if (/^\s{4}([A-Za-z0-9_.+-]+)\s+\(([^)]+)\)\s*$/.test(line)) {
+      const m = line.match(/^\s{4}([A-Za-z0-9_.+-]+)\s+\(([^)]+)\)\s*$/);
+      if (!m) continue;
+      const name = m[1];
+      const version = m[2];
+      const id = `RubyGems:${name}@${version}`;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      out.push({ name, version, ecosystem: "RubyGems" });
+    }
   }
 
   return out;
