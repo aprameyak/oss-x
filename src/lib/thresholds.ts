@@ -38,7 +38,7 @@ export function parseLoadThresholds(raw: string | null): LoadThresholds {
 }
 
 export function loadThresholdsFromEnv(
-  env: NodeJS.ProcessEnv = process.env,
+  env: Record<string, string | undefined> = process.env,
 ): LoadThresholds {
   const responseRaw = env.OSSX_LOAD_RESPONSE_DAYS;
   const backlogRaw = env.OSSX_LOAD_BACKLOG;

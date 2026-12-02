@@ -22,7 +22,7 @@ assert.deepEqual(
   loadThresholdsFromEnv({
     OSSX_LOAD_RESPONSE_DAYS: "14",
     OSSX_LOAD_BACKLOG: "80",
-  } as NodeJS.ProcessEnv),
+  }),
   { responseDays: 14, backlog: 80 },
 );
 
