@@ -90,13 +90,13 @@ export function CraftIssueButton({
         disabled={busy}
         onClick={() => void loadDraft()}
       >
-        Draft issue
+        Draft
       </button>
       {open ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-lg border border-[var(--line)] bg-[var(--surface)] p-4 shadow">
             <h2 className="mb-3 text-lg font-semibold">
-              Confirm issue for {owner}/{name}
+              {owner}/{name}
             </h2>
             <label className="mb-2 block text-sm">
               Title
@@ -139,7 +139,7 @@ export function CraftIssueButton({
                 disabled={busy || Boolean(createdUrl)}
                 onClick={() => void confirmCreate()}
               >
-                Confirm create
+                Create
               </button>
             </div>
           </div>

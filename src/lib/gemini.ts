@@ -15,14 +15,12 @@ export async function generateIssueDraft(input: {
   }
 
   const prompt = [
-    "Write one GitHub issue for maintainers.",
-    "Return JSON only with keys title and body.",
-    "Title <= 72 chars. Body: short markdown with problem and next step.",
-    "No secrets. No commands that mutate git.",
-    `Repo: ${input.owner}/${input.name}`,
-    `Why: ${input.why}`,
-    `Urgency: ${input.urgency}`,
-    `Critical: ${input.critical}`,
+    "Return JSON only: {\"title\":\"...\",\"body\":\"...\"}",
+    "title max 72 chars. body short markdown.",
+    `repo ${input.owner}/${input.name}`,
+    `why ${input.why}`,
+    `urgency ${input.urgency}`,
+    `critical ${input.critical}`,
   ].join("\n");
 
   const res = await fetch(

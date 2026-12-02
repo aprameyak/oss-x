@@ -82,7 +82,7 @@ export default async function RepoDetailPage({
               <span className="text-[var(--danger)]">critical</span>
             ) : null}
             {s?.loadFlag === "high" ? (
-              <span className="text-[var(--warn)]">high load</span>
+              <span className="text-[var(--warn)]">load</span>
             ) : null}
           </div>
         </div>
