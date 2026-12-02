@@ -17,6 +17,12 @@ export default function HomePage() {
             Triage
           </a>
           <a
+            href="/setup"
+            className="rounded-md border border-[var(--line)] px-4 py-2 text-sm font-medium"
+          >
+            Setup
+          </a>
+          <a
             href="https://github.com/aprameyak/oss-x"
             className="rounded-md border border-[var(--line)] px-4 py-2 text-sm font-medium"
           >

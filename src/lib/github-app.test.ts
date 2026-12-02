@@ -1,15 +1,44 @@
 import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
-import { createAppJwt, githubAppConfigured } from "./github-app";
+import {
+  appInstallUrl,
+  createAppJwt,
+  githubAppConfigured,
+  githubAppCredentials,
+  parseInstallationId,
+} from "./github-app";
 
-assert.equal(githubAppConfigured({}), false);
+assert.equal(githubAppCredentials({}), false);
+assert.equal(
+  githubAppCredentials({
+    GITHUB_APP_ID: "1",
+    GITHUB_APP_PRIVATE_KEY: "x",
+  }),
+  true,
+);
 assert.equal(
   githubAppConfigured({
     GITHUB_APP_ID: "1",
     GITHUB_APP_PRIVATE_KEY: "x",
-    GITHUB_APP_INSTALLATION_ID: "2",
   }),
+  false,
+);
+assert.equal(
+  githubAppConfigured(
+    {
+      GITHUB_APP_ID: "1",
+      GITHUB_APP_PRIVATE_KEY: "x",
+    },
+    "99",
+  ),
   true,
+);
+
+assert.equal(parseInstallationId("123"), "123");
+assert.equal(parseInstallationId("nope"), null);
+assert.equal(
+  appInstallUrl("oss-x"),
+  "https://github.com/apps/oss-x/installations/new",
 );
 
 const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });

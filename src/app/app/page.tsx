@@ -3,13 +3,10 @@ import { AuthButtons } from "@/components/auth-buttons";
 import { SendDigestButton } from "@/components/send-digest";
 import { SiteHeader } from "@/components/site-header";
 import { TriageQueue } from "@/components/triage-queue";
+import { resolveAccessToken } from "@/lib/access-token";
 import { getFleet } from "@/lib/fleet-cache";
 import { geminiConfigured } from "@/lib/gemini";
 import { authConfigured } from "@/lib/github";
-import {
-  fetchInstallationToken,
-  githubAppConfigured,
-} from "@/lib/github-app";
 import { resendConfigured } from "@/lib/resend";
 import { sampleFleet } from "@/lib/sample-fleet";
 
@@ -17,14 +14,7 @@ export const dynamic = "force-dynamic";
 
 export default async function TriagePage() {
   const session = authConfigured() ? await auth() : null;
-  let token = session?.accessToken;
-  if (!token && githubAppConfigured()) {
-    try {
-      token = await fetchInstallationToken();
-    } catch {
-      token = undefined;
-    }
-  }
+  const token = await resolveAccessToken(session?.accessToken);
 
   let mode: "sample" | "live" = "sample";
   let repos = sampleFleet();

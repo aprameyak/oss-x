@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { ThemeToggle } from "./theme-toggle";
 
-export function SiteHeader({ here }: { here: "home" | "triage" }) {
+export function SiteHeader({
+  here,
+}: {
+  here: "home" | "triage" | "setup";
+}) {
   return (
     <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-4">
       <nav className="flex items-center gap-4 text-sm">
@@ -15,6 +19,14 @@ export function SiteHeader({ here }: { here: "home" | "triage" }) {
           }
         >
           Triage
+        </Link>
+        <Link
+          href="/setup"
+          className={
+            here === "setup" ? "text-[var(--fg)]" : "text-[var(--muted)]"
+          }
+        >
+          Setup
         </Link>
       </nav>
       <ThemeToggle />

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { RepoHistory } from "@/components/repo-history";
 import { SiteHeader } from "@/components/site-header";
+import { resolveAccessToken } from "@/lib/access-token";
 import { getFleet } from "@/lib/fleet-cache";
 import { authConfigured } from "@/lib/github";
 import { sampleFleet } from "@/lib/sample-fleet";
@@ -16,7 +17,7 @@ export default async function RepoDetailPage({
 }) {
   const { owner, name } = await params;
   const session = authConfigured() ? await auth() : null;
-  const token = session?.accessToken;
+  const token = await resolveAccessToken(session?.accessToken);
 
   let repos = sampleFleet();
   if (token) {
