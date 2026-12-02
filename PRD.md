@@ -76,6 +76,6 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI: lint, types, tests
 
 ## Open
 
-- OAuth vs GitHub App for first ship  
-- Public repos only at first?  
 - External issue workflow vs in-repo copy  
+
+Locked for thin p0: OAuth App, public owned non-fork repos first.  
