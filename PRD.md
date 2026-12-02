@@ -150,7 +150,7 @@ Dogfood this on your own fleet for a couple weeks before calling it launched.
 
 **Later / maybe (p2)**
 
-- Auto upgrade PRs (gated hard), Slack, history charts  
+- Auto upgrade PRs (gated hard), history charts  
 
 **Out**
 
@@ -183,6 +183,6 @@ Ship on branches, merge when a slice works:
 
 - `p0` — usable triage: auth, fleet sync, JS/TS + Python lockfiles, debt/load/freshness/urgency, queue, snooze, light/dark, optional Gemini free issue drafts, CI, MIT docs  
 - `p1` — orgs, more languages, Dependabot import, thresholds, badge  
-- `p2` — gated auto PRs, Slack, history  
+- `p2` — gated auto PRs, history  
 
 Small commits. No code comments.
