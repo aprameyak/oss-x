@@ -1,3 +1,8 @@
+import {
+  dependabotToVulnCounts,
+  fetchDependabotAlerts,
+  mergeVulnCounts,
+} from "./dependabot";
 import { fetchRepoFile } from "./github-contents";
 import { daysSince, listOwnedPublicRepos } from "./github";
 import { parsePackageLock, parseRequirementsTxt } from "./lockfiles";
@@ -22,14 +27,19 @@ async function vulnsForRepo(
     ...(req ? parseRequirementsTxt(req) : []),
   ];
 
-  if (packages.length === 0) return [];
-
-  try {
-    const vulns = await queryOsv(packages);
-    return aggregateSeverities(vulns);
-  } catch {
-    return [];
+  let fromOsv: { severity: Severity; count: number }[] = [];
+  if (packages.length > 0) {
+    try {
+      fromOsv = aggregateSeverities(await queryOsv(packages));
+    } catch {
+      fromOsv = [];
+    }
   }
+
+  const fromBot = dependabotToVulnCounts(
+    await fetchDependabotAlerts(accessToken, owner, name),
+  );
+  return mergeVulnCounts(fromOsv, fromBot);
 }
 
 async function mapPool<T, R>(
