@@ -18,7 +18,7 @@ Optional load flags: `OSSX_LOAD_RESPONSE_DAYS` (default 7) and `OSSX_LOAD_BACKLO
 
 Optional digest email: set `RESEND_API_KEY` and `RESEND_FROM`, then re-auth so the session includes `user:email`. Send is manual from triage (no silent mail).
 
-Optional GitHub App (manual install): set `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY` (PEM; `\n` ok), and `GITHUB_APP_INSTALLATION_ID`. Used when no OAuth session is present.
+Optional GitHub App: set `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY` (PEM; `\n` ok), and `GITHUB_APP_SLUG`. Point the App setup URL at `/api/app/setup`. Install from `/setup`; the installation id is stored in a cookie (or set `GITHUB_APP_INSTALLATION_ID`). Used when no OAuth session is present.
 
 ## Finding work
 

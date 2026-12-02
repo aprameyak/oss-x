@@ -52,9 +52,9 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 
 **Done (thin/full p0):** OAuth, sync, scores, queue, snooze, OSV, detail, Gemini confirm drafts, CI  
 
-**Next:** (none queued)  
+**Next:** resync + copy digest  
 
-**Later:** marketplace install UI  
+**Later:** (none)  
 
 **Out:** Slack, SSO/SBOM, silent bots, auto PRs  
 
@@ -83,3 +83,5 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 21. ~~yarn.lock (v1)~~
 22. ~~npm outdated major count~~
 23. ~~GitHub App installation token (manual env)~~
+24. ~~App install / setup UI~~
+25. Resync + copy digest
