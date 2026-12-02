@@ -96,12 +96,46 @@ export async function countPypiOutdatedMajors(
   return count;
 }
 
+export async function fetchCratesLatest(name: string): Promise<string | null> {
+  const res = await fetch(
+    `https://crates.io/api/v1/crates/${encodeURIComponent(name)}`,
+    {
+      headers: { Accept: "application/json", "User-Agent": "oss-x" },
+      cache: "no-store",
+    },
+  );
+  if (!res.ok) return null;
+  const data = (await res.json()) as {
+    crate?: { default_version?: string; max_stable_version?: string };
+  };
+  return (
+    data.crate?.max_stable_version ?? data.crate?.default_version ?? null
+  );
+}
+
+export async function countCratesOutdatedMajors(
+  packages: LockedPackage[],
+): Promise<number> {
+  const targets = uniqueByEcosystem(packages, "crates.io", 25);
+  let count = 0;
+  for (const pkg of targets) {
+    try {
+      const latest = await fetchCratesLatest(pkg.name);
+      if (latest && isMajorBehind(pkg.version, latest)) count += 1;
+    } catch {
+      continue;
+    }
+  }
+  return count;
+}
+
 export async function countOutdatedMajors(
   packages: LockedPackage[],
 ): Promise<number> {
-  const [npm, pypi] = await Promise.all([
+  const [npm, pypi, crates] = await Promise.all([
     countNpmOutdatedMajors(packages),
     countPypiOutdatedMajors(packages),
+    countCratesOutdatedMajors(packages),
   ]);
-  return npm + pypi;
+  return npm + pypi + crates;
 }
