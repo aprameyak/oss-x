@@ -1,12 +1,18 @@
-# Security
+# Security Policy
 
-Report vulnerabilities privately to the maintainer via GitHub security advisories on this repo when enabled, or by emailing the account owner.
+## Reporting
 
-Do not file public issues for active secrets or exploit details.
+Use GitHub's private vulnerability reporting on this repository (Security tab → Report a vulnerability). Do not open a public issue for security problems.
 
-## Practice
+Include the version or commit, steps to reproduce, and impact. Expect a reply within a week.
 
-- No API keys in git
-- OAuth tokens stay server-side
-- Gemini calls stay server-side
-- Issue creation requires an explicit confirm in the UI
+## Scope
+
+In scope:
+
+- Secrets or tokens ending up in the client bundle, git history, or logs
+- Creating GitHub issues without an explicit user confirm
+- Calling Gemini or other LLMs from the browser
+- Using OAuth scopes broader than needed for the feature
+
+Out of scope: compromised GitHub accounts, compromised local machines, or third-party advisory false positives.
