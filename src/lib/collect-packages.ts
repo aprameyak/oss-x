@@ -7,6 +7,7 @@ import {
   parsePoetryLock,
   parsePnpmLock,
   parseRequirementsTxt,
+  parseYarnLock,
   type LockedPackage,
 } from "./lockfiles";
 
@@ -16,6 +17,7 @@ export async function collectPackagesFromFiles(
   const npmLock =
     (await read("package-lock.json")) ?? (await read("npm-shrinkwrap.json"));
   const pnpm = npmLock ? null : await read("pnpm-lock.yaml");
+  const yarn = npmLock || pnpm ? null : await read("yarn.lock");
   const req = await read("requirements.txt");
   const poetry = req ? null : await read("poetry.lock");
   const cargo = await read("Cargo.lock");
@@ -26,6 +28,7 @@ export async function collectPackagesFromFiles(
   return [
     ...(npmLock ? parsePackageLock(npmLock) : []),
     ...(pnpm ? parsePnpmLock(pnpm) : []),
+    ...(yarn ? parseYarnLock(yarn) : []),
     ...(req ? parseRequirementsTxt(req) : []),
     ...(poetry ? parsePoetryLock(poetry) : []),
     ...(cargo ? parseCargoLock(cargo) : []),

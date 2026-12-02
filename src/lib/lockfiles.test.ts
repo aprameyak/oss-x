@@ -8,6 +8,7 @@ import {
   parsePoetryLock,
   parsePnpmLock,
   parseRequirementsTxt,
+  parseYarnLock,
 } from "./lockfiles";
 
 const lock = JSON.stringify({
@@ -128,5 +129,19 @@ assert.ok(
       p.ecosystem === "Packagist",
   ),
 );
+
+const yarn = parseYarnLock(`
+# yarn lockfile v1
+
+lodash@^4.17.21:
+  version "4.17.21"
+  resolved "https://registry.yarnpkg.com/lodash/-/lodash-4.17.21.tgz"
+
+"@scope/pkg@^1.0.0":
+  version "1.2.3"
+`);
+assert.equal(yarn.length, 2);
+assert.ok(yarn.some((p) => p.name === "lodash" && p.version === "4.17.21"));
+assert.ok(yarn.some((p) => p.name === "@scope/pkg" && p.version === "1.2.3"));
 
 console.log("lockfiles ok");

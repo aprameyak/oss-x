@@ -170,6 +170,44 @@ export function parseGemfileLock(text: string): LockedPackage[] {
   return out;
 }
 
+export function parseYarnLock(text: string): LockedPackage[] {
+  const out: LockedPackage[] = [];
+  const seen = new Set<string>();
+  let pendingNames: string[] = [];
+
+  for (const lineRaw of text.split(/\r?\n/)) {
+    const line = lineRaw.replace(/\t/g, "  ");
+    if (!line || line.startsWith("#")) continue;
+
+    if (!/^\s/.test(line) && line.endsWith(":")) {
+      pendingNames = line
+        .slice(0, -1)
+        .split(",")
+        .map((part) => part.trim().replace(/^"|"$/g, ""))
+        .map((part) => {
+          const at = part.lastIndexOf("@");
+          if (at <= 0) return part;
+          return part.slice(0, at);
+        })
+        .filter(Boolean);
+      continue;
+    }
+
+    const ver = line.match(/^\s{2}version\s+"([^"]+)"\s*$/);
+    if (!ver || pendingNames.length === 0) continue;
+    const version = ver[1];
+    for (const name of pendingNames) {
+      const id = `npm:${name}@${version}`;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      out.push({ name, version, ecosystem: "npm" });
+    }
+    pendingNames = [];
+  }
+
+  return out;
+}
+
 export function parsePnpmLock(text: string): LockedPackage[] {
   const out: LockedPackage[] = [];
   const seen = new Set<string>();
