@@ -66,6 +66,7 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 5. ~~OSV advisories on lockfiles~~  
 6. ~~Confirmed Gemini issue drafts~~  
 7. ~~Repo detail page~~  
-8. Faster sync cache  
+8. ~~Faster sync cache~~  
 9. Real first-response load signal  
 10. Dependabot alert import  
+

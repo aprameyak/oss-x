@@ -2,9 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { SiteHeader } from "@/components/site-header";
+import { getFleet } from "@/lib/fleet-cache";
 import { authConfigured } from "@/lib/github";
 import { sampleFleet } from "@/lib/sample-fleet";
-import { syncFleetFromGitHub } from "@/lib/sync-fleet";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +20,7 @@ export default async function RepoDetailPage({
   let repos = sampleFleet();
   if (token) {
     try {
-      repos = await syncFleetFromGitHub(token);
+      repos = await getFleet(token);
     } catch {
       repos = sampleFleet();
     }

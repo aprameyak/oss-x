@@ -2,10 +2,10 @@ import { auth } from "@/auth";
 import { AuthButtons } from "@/components/auth-buttons";
 import { SiteHeader } from "@/components/site-header";
 import { TriageQueue } from "@/components/triage-queue";
+import { getFleet } from "@/lib/fleet-cache";
 import { geminiConfigured } from "@/lib/gemini";
 import { authConfigured } from "@/lib/github";
 import { sampleFleet } from "@/lib/sample-fleet";
-import { syncFleetFromGitHub } from "@/lib/sync-fleet";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +19,7 @@ export default async function TriagePage() {
 
   if (token) {
     try {
-      repos = await syncFleetFromGitHub(token);
+      repos = await getFleet(token);
       mode = "live";
     } catch {
       error = "Could not load repos from GitHub.";
