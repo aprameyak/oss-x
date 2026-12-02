@@ -68,5 +68,6 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 7. ~~Repo detail page~~  
 8. ~~Faster sync cache~~  
 9. ~~Real first-response load signal~~  
-10. Dependabot alert import  
-
+10. ~~Dependabot alert import~~
+11. Active contributor count
+12. Repo picker (subset of fleet)

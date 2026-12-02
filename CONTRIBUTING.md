@@ -12,7 +12,7 @@ npm run check
 
 Fill `.env.local` only as needed. Never commit secrets.
 
-For GitHub login, create an OAuth App (callback `/api/auth/callback/github`) and set `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and `AUTH_SECRET`.
+For GitHub login, create an OAuth App (callback `/api/auth/callback/github`) and set `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and `AUTH_SECRET`. Re-auth after scope changes (`security_events` for Dependabot alerts).
 
 ## Finding work
 
