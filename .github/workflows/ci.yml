@@ -15,4 +15,14 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - run: npm run check
+      - run: npm test && npm run typecheck && npm run lint
+      - name: build
+        run: |
+          for i in 1 2 3; do
+            rm -rf .next
+            if npm run build; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
