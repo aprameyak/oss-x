@@ -6,17 +6,22 @@ import {
   loadScore,
   urgencyScore,
 } from "./scoring";
+import type { LoadThresholds } from "./thresholds";
+import { DEFAULT_LOAD_THRESHOLDS } from "./thresholds";
 import type { RepoScores, Severity } from "./types";
 import { whyLine } from "./why";
 
-export function scoreRepo(input: {
-  daysSincePush: number;
-  vulns: { severity: Severity; count: number }[];
-  outdatedMajors: number;
-  medianFirstResponseDays: number;
-  openBacklog: number;
-  activeContributors90d: number;
-}): RepoScores {
+export function scoreRepo(
+  input: {
+    daysSincePush: number;
+    vulns: { severity: Severity; count: number }[];
+    outdatedMajors: number;
+    medianFirstResponseDays: number;
+    openBacklog: number;
+    activeContributors90d: number;
+  },
+  thresholds: LoadThresholds = DEFAULT_LOAD_THRESHOLDS,
+): RepoScores {
   const debt = debtScore({
     vulns: input.vulns,
     outdatedMajors: input.outdatedMajors,
@@ -43,18 +48,24 @@ export function scoreRepo(input: {
     load,
     freshness,
     urgency,
-    loadFlag: loadFlag({
-      medianFirstResponseDays: input.medianFirstResponseDays,
-      openBacklog: input.openBacklog,
-    }),
+    loadFlag: loadFlag(
+      {
+        medianFirstResponseDays: input.medianFirstResponseDays,
+        openBacklog: input.openBacklog,
+      },
+      thresholds,
+    ),
     critical,
-    why: whyLine({
-      criticalCount,
-      topSeverity,
-      medianFirstResponseDays: input.medianFirstResponseDays,
-      openBacklog: input.openBacklog,
-      daysSincePush: input.daysSincePush,
-      outdatedMajors: input.outdatedMajors,
-    }),
+    why: whyLine(
+      {
+        criticalCount,
+        topSeverity,
+        medianFirstResponseDays: input.medianFirstResponseDays,
+        openBacklog: input.openBacklog,
+        daysSincePush: input.daysSincePush,
+        outdatedMajors: input.outdatedMajors,
+      },
+      thresholds,
+    ),
   };
 }

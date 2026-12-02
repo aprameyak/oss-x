@@ -25,7 +25,7 @@ Maintainers with ~5–50 repos.
 | Load | Response lag + backlog / contributors |
 | Urgency | `0.45·debt + 0.35·load + 0.20·(100 − freshness)` |
 
-Sort: criticals first, then urgency. Load flag if response > 7d or backlog > 50.
+Sort: criticals first, then urgency. Load flag if response > threshold (default 7d) or backlog > threshold (default 50). Tunable via env + local UI.
 
 ## UI
 
@@ -51,9 +51,9 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 
 **Done (thin/full p0):** OAuth, sync, scores, queue, snooze, OSV, detail, Gemini confirm drafts, CI  
 
-**Next:** load / debt thresholds  
+**Next:** maintainer badge  
 
-**Later:** org App, badge, email, history  
+**Later:** org App, email, history  
 
 **Out:** Slack, SSO/SBOM, silent bots, auto PRs  
 
@@ -73,4 +73,5 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 12. ~~Repo picker (subset of fleet)~~
 13. ~~OSV + Dependabot advisory dedupe~~
 14. ~~More lockfile languages (Cargo / Go / Gem)~~
-15. Tunable load / debt thresholds
+15. ~~Tunable load thresholds~~
+16. Maintainer badge

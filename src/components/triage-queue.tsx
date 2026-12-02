@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { CraftIssueButton } from "@/components/craft-issue";
+import { loadFlag } from "@/lib/scoring";
 import {
   SNOOZE_STORAGE_KEY,
   clearSnooze,
@@ -11,6 +12,13 @@ import {
   snoozeForDays,
   type SnoozeMap,
 } from "@/lib/snooze";
+import {
+  DEFAULT_LOAD_THRESHOLDS,
+  THRESHOLDS_STORAGE_KEY,
+  normalizeLoadThresholds,
+  parseLoadThresholds,
+  type LoadThresholds,
+} from "@/lib/thresholds";
 import type { TrackedRepo } from "@/lib/types";
 import {
   WATCHLIST_STORAGE_KEY,
@@ -42,6 +50,16 @@ function writeWatch(ids: string[]) {
   window.localStorage.setItem(WATCHLIST_STORAGE_KEY, JSON.stringify(ids));
 }
 
+function readThresholds(): LoadThresholds {
+  return parseLoadThresholds(
+    window.localStorage.getItem(THRESHOLDS_STORAGE_KEY),
+  );
+}
+
+function writeThresholds(next: LoadThresholds) {
+  window.localStorage.setItem(THRESHOLDS_STORAGE_KEY, JSON.stringify(next));
+}
+
 export function TriageQueue({
   repos,
   mode,
@@ -55,10 +73,14 @@ export function TriageQueue({
   const [showSnoozed, setShowSnoozed] = useState(false);
   const [watchIds, setWatchIds] = useState<string[]>([]);
   const [watchingOnly, setWatchingOnly] = useState(false);
+  const [thresholds, setThresholds] = useState<LoadThresholds>(
+    DEFAULT_LOAD_THRESHOLDS,
+  );
 
   useEffect(() => {
     setSnoozes(readSnoozes());
     setWatchIds(readWatch());
+    setThresholds(readThresholds());
   }, []);
 
   const visible = useMemo(() => {
@@ -83,6 +105,19 @@ export function TriageQueue({
     const next = toggleWatch(watchIds, repoId);
     setWatchIds(next);
     writeWatch(next);
+  }
+
+  function onThreshold(
+    key: keyof LoadThresholds,
+    value: string,
+  ) {
+    const parsed = Number(value);
+    const next = normalizeLoadThresholds({
+      ...thresholds,
+      [key]: Number.isFinite(parsed) ? parsed : thresholds[key],
+    });
+    setThresholds(next);
+    writeThresholds(next);
   }
 
   return (
@@ -112,11 +147,44 @@ export function TriageQueue({
           </button>
         </div>
       </div>
+      <div className="flex flex-wrap items-end gap-4 text-sm text-[var(--muted)]">
+        <label className="flex flex-col gap-1">
+          Load if response &gt; days
+          <input
+            type="number"
+            min={0}
+            className="w-24 rounded-md border border-[var(--line)] bg-transparent px-2 py-1 text-[var(--fg)]"
+            value={thresholds.responseDays}
+            onChange={(e) => onThreshold("responseDays", e.target.value)}
+          />
+        </label>
+        <label className="flex flex-col gap-1">
+          Load if backlog &gt;
+          <input
+            type="number"
+            min={0}
+            className="w-24 rounded-md border border-[var(--line)] bg-transparent px-2 py-1 text-[var(--fg)]"
+            value={thresholds.backlog}
+            onChange={(e) => onThreshold("backlog", e.target.value)}
+          />
+        </label>
+      </div>
       <ul className="divide-y divide-[var(--line)] border border-[var(--line)]">
         {visible.map((repo) => {
           const scores = repo.scores;
           const snoozed = isSnoozed(snoozes, repo.id);
           const watched = watchIds.includes(repo.id);
+          const responseDays = repo.medianFirstResponseDays;
+          const highLoad =
+            responseDays != null
+              ? loadFlag(
+                  {
+                    medianFirstResponseDays: responseDays,
+                    openBacklog: repo.openIssues,
+                  },
+                  thresholds,
+                ) === "high"
+              : scores?.loadFlag === "high";
           return (
             <li
               key={repo.id}
@@ -135,7 +203,7 @@ export function TriageQueue({
                       critical
                     </span>
                   ) : null}
-                  {scores?.loadFlag === "high" ? (
+                  {highLoad ? (
                     <span className="text-xs font-medium uppercase tracking-wide text-[var(--warn)]">
                       load
                     </span>

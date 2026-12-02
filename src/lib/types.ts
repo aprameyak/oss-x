@@ -34,4 +34,5 @@ export type TrackedRepo = RepoRef & {
   scores: RepoScores | null;
   packages: PackageHit[];
   snoozedUntil: string | null;
+  medianFirstResponseDays: number | null;
 };
