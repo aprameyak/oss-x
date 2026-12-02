@@ -40,6 +40,7 @@ Next.js, GitHub OAuth, OSV, Gemini free (drafts only), React, Tailwind.
 - Secrets in env only, never client bundle  
 - Least privilege scopes  
 - Gemini server-side; create needs confirm  
+- Digest only on explicit click; no silent mail  
 - No silent issues, no auto PRs  
 - Public owned non-forks first  
 
@@ -51,9 +52,9 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 
 **Done (thin/full p0):** OAuth, sync, scores, queue, snooze, OSV, detail, Gemini confirm drafts, CI  
 
-**Next:** email digest  
+**Next:** score history  
 
-**Later:** org App, history  
+**Later:** org App  
 
 **Out:** Slack, SSO/SBOM, silent bots, auto PRs  
 
@@ -75,4 +76,5 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 14. ~~More lockfile languages (Cargo / Go / Gem)~~
 15. ~~Tunable load thresholds~~
 16. ~~Maintainer badge~~
-17. Email digest
+17. ~~Email digest (manual Resend)~~
+18. Score history

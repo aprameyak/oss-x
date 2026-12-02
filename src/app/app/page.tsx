@@ -1,10 +1,12 @@
 import { auth } from "@/auth";
 import { AuthButtons } from "@/components/auth-buttons";
+import { SendDigestButton } from "@/components/send-digest";
 import { SiteHeader } from "@/components/site-header";
 import { TriageQueue } from "@/components/triage-queue";
 import { getFleet } from "@/lib/fleet-cache";
 import { geminiConfigured } from "@/lib/gemini";
 import { authConfigured } from "@/lib/github";
+import { resendConfigured } from "@/lib/resend";
 import { sampleFleet } from "@/lib/sample-fleet";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +42,13 @@ export default async function TriagePage() {
         </header>
         {error ? (
           <p className="mb-4 text-sm text-[var(--danger)]">{error}</p>
+        ) : null}
+        {mode === "live" ? (
+          <div className="mb-4">
+            <SendDigestButton
+              enabled={Boolean(session?.accessToken) && resendConfigured()}
+            />
+          </div>
         ) : null}
         {mode === "live" && repos.length === 0 ? (
           <p className="text-sm text-[var(--muted)]">
