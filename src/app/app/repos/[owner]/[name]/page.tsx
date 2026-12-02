@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
+import { RepoHistory } from "@/components/repo-history";
 import { SiteHeader } from "@/components/site-header";
 import { getFleet } from "@/lib/fleet-cache";
 import { authConfigured } from "@/lib/github";
@@ -97,6 +98,8 @@ export default async function RepoDetailPage({
             {`![oss-x](/api/badge/${repo.owner}/${repo.name})`}
           </p>
         </div>
+
+        <RepoHistory repoId={repo.id} />
       </main>
     </>
   );

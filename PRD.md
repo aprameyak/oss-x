@@ -52,7 +52,7 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 
 **Done (thin/full p0):** OAuth, sync, scores, queue, snooze, OSV, detail, Gemini confirm drafts, CI  
 
-**Next:** score history  
+**Next:** (none queued)  
 
 **Later:** org App  
 
@@ -77,4 +77,4 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 15. ~~Tunable load thresholds~~
 16. ~~Maintainer badge~~
 17. ~~Email digest (manual Resend)~~
-18. Score history
+18. ~~Score history (local)~~

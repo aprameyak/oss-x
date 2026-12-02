@@ -3,6 +3,14 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { CraftIssueButton } from "@/components/craft-issue";
+import {
+  HISTORY_STORAGE_KEY,
+  buildSnapshot,
+  parseHistory,
+  recordSnapshot,
+  urgencyDelta,
+  type ScoreHistory,
+} from "@/lib/history";
 import { loadFlag } from "@/lib/scoring";
 import {
   SNOOZE_STORAGE_KEY,
@@ -60,6 +68,14 @@ function writeThresholds(next: LoadThresholds) {
   window.localStorage.setItem(THRESHOLDS_STORAGE_KEY, JSON.stringify(next));
 }
 
+function readHistory(): ScoreHistory {
+  return parseHistory(window.localStorage.getItem(HISTORY_STORAGE_KEY));
+}
+
+function writeHistory(next: ScoreHistory) {
+  window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(next));
+}
+
 export function TriageQueue({
   repos,
   mode,
@@ -76,12 +92,20 @@ export function TriageQueue({
   const [thresholds, setThresholds] = useState<LoadThresholds>(
     DEFAULT_LOAD_THRESHOLDS,
   );
+  const [history, setHistory] = useState<ScoreHistory>([]);
 
   useEffect(() => {
     setSnoozes(readSnoozes());
     setWatchIds(readWatch());
     setThresholds(readThresholds());
-  }, []);
+    if (mode !== "live") {
+      setHistory(readHistory());
+      return;
+    }
+    const next = recordSnapshot(readHistory(), buildSnapshot(repos));
+    writeHistory(next);
+    setHistory(next);
+  }, [mode, repos]);
 
   const visible = useMemo(() => {
     const base = filterWatched(repos, watchIds, watchingOnly);
@@ -185,6 +209,7 @@ export function TriageQueue({
                   thresholds,
                 ) === "high"
               : scores?.loadFlag === "high";
+          const delta = urgencyDelta(history, repo.id);
           return (
             <li
               key={repo.id}
@@ -226,6 +251,12 @@ export function TriageQueue({
               <div className="flex shrink-0 flex-wrap items-center gap-2 text-sm">
                 <span className="mono text-[var(--muted)]">
                   {scores ? scores.urgency : "—"}
+                  {delta != null && delta !== 0 ? (
+                    <span className="ml-1 text-xs">
+                      {delta > 0 ? "+" : ""}
+                      {delta}
+                    </span>
+                  ) : null}
                 </span>
                 <a
                   href={repo.htmlUrl}
