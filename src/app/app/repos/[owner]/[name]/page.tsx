@@ -90,6 +90,13 @@ export default async function RepoDetailPage({
         <p className="mt-6 text-sm text-[var(--muted)]">
           Open issues/PRs (GitHub count): {repo.openIssues}
         </p>
+
+        <div className="mt-8 border border-[var(--line)] p-4">
+          <p className="text-sm text-[var(--muted)]">Badge</p>
+          <p className="mt-2 mono text-xs break-all">
+            {`![oss-x](/api/badge/${repo.owner}/${repo.name})`}
+          </p>
+        </div>
       </main>
     </>
   );
