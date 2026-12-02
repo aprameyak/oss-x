@@ -11,7 +11,7 @@ Maintainers with ~5–50 repos.
 ## Behavior
 
 1. GitHub OAuth  
-2. Sync activity + npm/pnpm, Python/Poetry, Cargo, Go, Gem, Composer lockfiles  
+2. Sync activity + npm/pnpm/yarn, Python/Poetry, Cargo, Go, Gem, Composer lockfiles  
 3. Vulns via OSV  
 4. debt / load / freshness → urgency  
 5. Queue: open, snooze, draft issue (confirm)  
@@ -54,7 +54,7 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 
 **Next:** (none queued)  
 
-**Later:** GitHub App install flow, yarn.lock  
+**Later:** GitHub App install flow  
 
 **Out:** Slack, SSO/SBOM, silent bots, auto PRs  
 
@@ -80,3 +80,4 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 18. ~~Score history (local)~~
 19. ~~Org membership repos + owner filter~~
 20. ~~pnpm / Poetry / Composer lockfiles~~
+21. ~~yarn.lock (v1)~~
