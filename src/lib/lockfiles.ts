@@ -1,7 +1,7 @@
 export type LockedPackage = {
   name: string;
   version: string;
-  ecosystem: "npm" | "PyPI" | "crates.io" | "Go" | "RubyGems";
+  ecosystem: "npm" | "PyPI" | "crates.io" | "Go" | "RubyGems" | "Packagist";
 };
 
 type NpmLock = {
@@ -167,5 +167,103 @@ export function parseGemfileLock(text: string): LockedPackage[] {
     }
   }
 
+  return out;
+}
+
+export function parsePnpmLock(text: string): LockedPackage[] {
+  const out: LockedPackage[] = [];
+  const seen = new Set<string>();
+  let inPackages = false;
+
+  for (const lineRaw of text.split(/\r?\n/)) {
+    const line = lineRaw.replace(/\t/g, "  ");
+    if (/^packages:\s*$/.test(line)) {
+      inPackages = true;
+      continue;
+    }
+    if (inPackages && /^[A-Za-z]/.test(line)) {
+      inPackages = false;
+    }
+    if (!inPackages) continue;
+    const m = line.match(
+      /^\s{2}['"]?\/?((?:@[^@'"\s/]+\/)?[^@'"\s/]+)@([^(:'"\s]+)['"]?:/,
+    );
+    if (!m) continue;
+    const name = m[1];
+    const version = m[2];
+    if (!name || !version) continue;
+    const id = `npm:${name}@${version}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    out.push({ name, version, ecosystem: "npm" });
+  }
+
+  return out;
+}
+
+export function parsePoetryLock(text: string): LockedPackage[] {
+  const out: LockedPackage[] = [];
+  const seen = new Set<string>();
+  let name: string | null = null;
+  let version: string | null = null;
+
+  function flush() {
+    if (!name || !version) {
+      name = null;
+      version = null;
+      return;
+    }
+    const id = `PyPI:${name}@${version}`;
+    if (!seen.has(id)) {
+      seen.add(id);
+      out.push({ name, version, ecosystem: "PyPI" });
+    }
+    name = null;
+    version = null;
+  }
+
+  for (const lineRaw of text.split(/\r?\n/)) {
+    const line = lineRaw.trim();
+    if (line === "[[package]]") {
+      flush();
+      continue;
+    }
+    const nm = line.match(/^name\s*=\s*"([^"]+)"$/);
+    if (nm) {
+      name = nm[1];
+      continue;
+    }
+    const ver = line.match(/^version\s*=\s*"([^"]+)"$/);
+    if (ver) {
+      version = ver[1];
+    }
+  }
+  flush();
+  return out;
+}
+
+export function parseComposerLock(text: string): LockedPackage[] {
+  let data: {
+    packages?: { name?: string; version?: string }[];
+    "packages-dev"?: { name?: string; version?: string }[];
+  };
+  try {
+    data = JSON.parse(text) as typeof data;
+  } catch {
+    return [];
+  }
+
+  const out: LockedPackage[] = [];
+  const seen = new Set<string>();
+  for (const pkg of [...(data.packages ?? []), ...(data["packages-dev"] ?? [])]) {
+    const name = pkg.name?.trim();
+    let version = pkg.version?.trim();
+    if (!name || !version) continue;
+    version = version.replace(/^v/, "");
+    const id = `Packagist:${name}@${version}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    out.push({ name, version, ecosystem: "Packagist" });
+  }
   return out;
 }
