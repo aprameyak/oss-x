@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import { AuthButtons } from "@/components/auth-buttons";
 import { SiteHeader } from "@/components/site-header";
 import { TriageQueue } from "@/components/triage-queue";
+import { geminiConfigured } from "@/lib/gemini";
 import { authConfigured } from "@/lib/github";
 import { sampleFleet } from "@/lib/sample-fleet";
 import { syncFleetFromGitHub } from "@/lib/sync-fleet";
@@ -48,7 +49,11 @@ export default async function TriagePage() {
             No public non-fork repos on this account.
           </p>
         ) : (
-          <TriageQueue repos={repos} mode={mode} />
+          <TriageQueue
+            repos={repos}
+            mode={mode}
+            craftEnabled={Boolean(session?.accessToken) && geminiConfigured()}
+          />
         )}
       </main>
     </>
