@@ -12,6 +12,12 @@ import {
   type SnoozeMap,
 } from "@/lib/snooze";
 import type { TrackedRepo } from "@/lib/types";
+import {
+  WATCHLIST_STORAGE_KEY,
+  filterWatched,
+  parseWatchlist,
+  toggleWatch,
+} from "@/lib/watchlist";
 
 function readSnoozes(): SnoozeMap {
   try {
@@ -28,6 +34,14 @@ function writeSnoozes(map: SnoozeMap) {
   window.localStorage.setItem(SNOOZE_STORAGE_KEY, JSON.stringify(map));
 }
 
+function readWatch(): string[] {
+  return parseWatchlist(window.localStorage.getItem(WATCHLIST_STORAGE_KEY));
+}
+
+function writeWatch(ids: string[]) {
+  window.localStorage.setItem(WATCHLIST_STORAGE_KEY, JSON.stringify(ids));
+}
+
 export function TriageQueue({
   repos,
   mode,
@@ -39,15 +53,19 @@ export function TriageQueue({
 }) {
   const [snoozes, setSnoozes] = useState<SnoozeMap>({});
   const [showSnoozed, setShowSnoozed] = useState(false);
+  const [watchIds, setWatchIds] = useState<string[]>([]);
+  const [watchingOnly, setWatchingOnly] = useState(false);
 
   useEffect(() => {
     setSnoozes(readSnoozes());
+    setWatchIds(readWatch());
   }, []);
 
   const visible = useMemo(() => {
-    if (showSnoozed) return repos;
-    return repos.filter((repo) => !isSnoozed(snoozes, repo.id));
-  }, [repos, snoozes, showSnoozed]);
+    const base = filterWatched(repos, watchIds, watchingOnly);
+    if (showSnoozed) return base;
+    return base.filter((repo) => !isSnoozed(snoozes, repo.id));
+  }, [repos, snoozes, showSnoozed, watchIds, watchingOnly]);
 
   function onSnooze(repoId: string) {
     const next = snoozeForDays(snoozes, repoId, 7);
@@ -61,30 +79,44 @@ export function TriageQueue({
     writeSnoozes(next);
   }
 
+  function onWatch(repoId: string) {
+    const next = toggleWatch(watchIds, repoId);
+    setWatchIds(next);
+    writeWatch(next);
+  }
+
   return (
     <div className="flex flex-col gap-3">
       {mode === "sample" ? (
         <p className="text-sm text-[var(--warn)]">Sample data</p>
       ) : null}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-[var(--muted)]">
           {visible.length} shown
-          {repos.length !== visible.length
-            ? ` · ${repos.length - visible.length} snoozed`
-            : ""}
+          {watchIds.length > 0 ? ` · ${watchIds.length} watched` : ""}
         </p>
-        <button
-          type="button"
-          className="text-sm text-[var(--muted)] underline-offset-2 hover:underline"
-          onClick={() => setShowSnoozed((v) => !v)}
-        >
-          {showSnoozed ? "Hide snoozed" : "Show snoozed"}
-        </button>
+        <div className="flex flex-wrap gap-3 text-sm text-[var(--muted)]">
+          <button
+            type="button"
+            className="underline-offset-2 hover:underline"
+            onClick={() => setWatchingOnly((v) => !v)}
+          >
+            {watchingOnly ? "Show all" : "Watched only"}
+          </button>
+          <button
+            type="button"
+            className="underline-offset-2 hover:underline"
+            onClick={() => setShowSnoozed((v) => !v)}
+          >
+            {showSnoozed ? "Hide snoozed" : "Show snoozed"}
+          </button>
+        </div>
       </div>
       <ul className="divide-y divide-[var(--line)] border border-[var(--line)]">
         {visible.map((repo) => {
           const scores = repo.scores;
           const snoozed = isSnoozed(snoozes, repo.id);
+          const watched = watchIds.includes(repo.id);
           return (
             <li
               key={repo.id}
@@ -108,6 +140,11 @@ export function TriageQueue({
                       load
                     </span>
                   ) : null}
+                  {watched ? (
+                    <span className="text-xs font-medium uppercase tracking-wide text-[var(--accent)]">
+                      watch
+                    </span>
+                  ) : null}
                   {snoozed ? (
                     <span className="text-xs font-medium uppercase tracking-wide text-[var(--muted)]">
                       snoozed
@@ -118,7 +155,7 @@ export function TriageQueue({
                   {scores?.why ?? "—"}
                 </p>
               </div>
-              <div className="flex shrink-0 items-center gap-2 text-sm">
+              <div className="flex shrink-0 flex-wrap items-center gap-2 text-sm">
                 <span className="mono text-[var(--muted)]">
                   {scores ? scores.urgency : "—"}
                 </span>
@@ -130,6 +167,13 @@ export function TriageQueue({
                 >
                   Open
                 </a>
+                <button
+                  type="button"
+                  className="rounded-md border border-[var(--line)] px-3 py-1.5"
+                  onClick={() => onWatch(repo.id)}
+                >
+                  {watched ? "Unwatch" : "Watch"}
+                </button>
                 {snoozed ? (
                   <button
                     type="button"
