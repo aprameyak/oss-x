@@ -18,10 +18,11 @@ function keyFor(token: string): string {
 export async function getFleet(
   accessToken: string,
   now = Date.now(),
+  opts: { force?: boolean } = {},
 ): Promise<TrackedRepo[]> {
   const key = keyFor(accessToken);
   const hit = store.get(key);
-  if (hit && now - hit.at < FLEET_CACHE_TTL_MS) {
+  if (!opts.force && hit && now - hit.at < FLEET_CACHE_TTL_MS) {
     return hit.repos;
   }
   const repos = await syncFleetFromGitHub(accessToken);
