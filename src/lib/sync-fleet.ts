@@ -4,7 +4,7 @@ import { fetchRepoFile } from "./github-contents";
 import { daysSince, listFleetRepos } from "./github";
 import { collectPackagesFromFiles } from "./collect-packages";
 import type { LockedPackage } from "./lockfiles";
-import { countNpmOutdatedMajors } from "./outdated";
+import { countOutdatedMajors } from "./outdated";
 import { osvToHits, queryOsv } from "./osv";
 import { medianFirstResponseDays } from "./response-time";
 import { compareQueue } from "./scoring";
@@ -39,7 +39,7 @@ async function signalsForRepo(
   );
   let outdatedMajors = 0;
   try {
-    outdatedMajors = await countNpmOutdatedMajors(packages);
+    outdatedMajors = await countOutdatedMajors(packages);
   } catch {
     outdatedMajors = 0;
   }

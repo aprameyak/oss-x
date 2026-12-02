@@ -52,7 +52,7 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 
 **Done (thin/full p0):** OAuth, sync, scores, queue, snooze, OSV, detail, Gemini confirm drafts, CI  
 
-**Next:** resync + copy digest  
+**Next:** (none queued)  
 
 **Later:** (none)  
 
@@ -84,4 +84,5 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 22. ~~npm outdated major count~~
 23. ~~GitHub App installation token (manual env)~~
 24. ~~App install / setup UI~~
-25. Resync + copy digest
+25. ~~Resync + copy digest~~
+26. ~~PyPI outdated major count~~
