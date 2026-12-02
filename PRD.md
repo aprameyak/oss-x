@@ -48,6 +48,16 @@ Queue first, sorted by urgency. Row = repo + why + one action. Expand for eviden
 
 Next.js, Vercel hobby ok, GitHub OAuth (App at p1), Turso free, cron, OSV + GitHub, Gemini free for drafts only, Resend free for email, React, Tailwind. No paid scanners. Self-host without Vercel documented in p0 docs.
 
+## Safety
+
+- Secrets only in `.env.local` / host env — never commit keys, never put them in the client bundle  
+- GitHub scopes: least privilege (`read` for sync; `issues: write` only when crafting; no repo contents write in p0)  
+- Gemini: server-side only, optional, free tier; drafts need an explicit confirm click; rate limit per repo  
+- No silent issue creation, no auto-merge, no shelling out to user machines, no scraping private data beyond granted OAuth  
+- LLM text is untrusted until the maintainer edits/confirms  
+- Public-repos-first unless we clearly need private later  
+- p2 “auto PRs” are **out** unless re-approved later — too easy to go wrong  
+
 ## Repo hygiene
 
 LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI: lint, types, tests. Dependabot. Semver tags. No code comments. Issues on GitHub only.
@@ -58,9 +68,9 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI: lint, types, tests
 
 **p1:** org App, more languages, Dependabot import, thresholds, README badge  
 
-**p2:** gated auto upgrade PRs, history  
+**p2:** history charts only  
 
-**Out:** Slack, SSO/SBOM suite, silent issue bots  
+**Out:** Slack, SSO/SBOM suite, silent issue bots, auto-opened PRs, anything that writes to git without a human in the loop  
 
 ## Open
 
