@@ -139,7 +139,7 @@ export function CraftIssueButton({
                 disabled={busy || Boolean(createdUrl)}
                 onClick={() => void confirmCreate()}
               >
-                Create
+                Confirm
               </button>
             </div>
           </div>
