@@ -1,17 +1,24 @@
 import { SiteHeader } from "@/components/site-header";
+import { TriageQueue } from "@/components/triage-queue";
+import { sampleFleet } from "@/lib/sample-fleet";
 
 export default function TriagePage() {
+  const repos = sampleFleet();
+
   return (
     <>
       <SiteHeader here="triage" />
       <main className="mx-auto max-w-5xl px-6 py-8">
-        <header className="mb-8 flex items-end justify-between gap-4 border-b border-[var(--line)] pb-4">
-          <h1 className="text-2xl font-semibold tracking-tight">Triage</h1>
-          <p className="text-sm text-[var(--muted)]">offline</p>
+        <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--line)] pb-4">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">Triage</h1>
+            <p className="text-sm text-[var(--muted)]">
+              Criticals first, then urgency.
+            </p>
+          </div>
+          <p className="text-sm text-[var(--muted)]">GitHub not connected</p>
         </header>
-        <div className="border border-dashed border-[var(--line)] px-4 py-10 text-center text-sm text-[var(--muted)]">
-          Connect GitHub.
-        </div>
+        <TriageQueue repos={repos} mode="sample" />
       </main>
     </>
   );
