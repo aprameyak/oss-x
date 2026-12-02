@@ -11,7 +11,7 @@ Maintainers with ~5–50 repos.
 ## Behavior
 
 1. GitHub OAuth  
-2. Sync activity + JS/TS and Python lockfiles  
+2. Sync activity + JS/TS, Python, Cargo, Go, Gem lockfiles  
 3. Vulns via OSV  
 4. debt / load / freshness → urgency  
 5. Queue: open, snooze, draft issue (confirm)  
@@ -51,9 +51,9 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 
 **Done (thin/full p0):** OAuth, sync, scores, queue, snooze, OSV, detail, Gemini confirm drafts, CI  
 
-**Next:** more lockfile languages  
+**Next:** load / debt thresholds  
 
-**Later:** org App, thresholds, badge, email, history  
+**Later:** org App, badge, email, history  
 
 **Out:** Slack, SSO/SBOM, silent bots, auto PRs  
 
@@ -72,4 +72,5 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 11. ~~Active contributor count~~
 12. ~~Repo picker (subset of fleet)~~
 13. ~~OSV + Dependabot advisory dedupe~~
-14. More lockfile languages (Cargo / Go / Gem)
+14. ~~More lockfile languages (Cargo / Go / Gem)~~
+15. Tunable load / debt thresholds
