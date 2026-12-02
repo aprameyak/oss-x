@@ -1,5 +1,6 @@
 import type { LockedPackage } from "./lockfiles";
 import type { Severity } from "./types";
+import type { VulnHit } from "./vuln-hits";
 
 type OsvSeverity = { type?: string; score?: string };
 type OsvVuln = {
@@ -35,6 +36,15 @@ export function severityFromOsv(vuln: OsvVuln): Severity {
   if (score >= 7) return "high";
   if (score >= 4) return "moderate";
   return "low";
+}
+
+export function osvToHits(vulns: OsvVuln[]): VulnHit[] {
+  const out: VulnHit[] = [];
+  for (const v of vulns) {
+    if (!v.id) continue;
+    out.push({ id: v.id, severity: severityFromOsv(v) });
+  }
+  return out;
 }
 
 export function aggregateSeverities(

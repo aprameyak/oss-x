@@ -51,9 +51,9 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 
 **Done (thin/full p0):** OAuth, sync, scores, queue, snooze, OSV, detail, Gemini confirm drafts, CI  
 
-**Next:** (none queued)  
+**Next:** more lockfile languages  
 
-**Later:** org App, more languages, thresholds, badge, email, history  
+**Later:** org App, thresholds, badge, email, history  
 
 **Out:** Slack, SSO/SBOM, silent bots, auto PRs  
 
@@ -71,3 +71,5 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 10. ~~Dependabot alert import~~
 11. ~~Active contributor count~~
 12. ~~Repo picker (subset of fleet)~~
+13. ~~OSV + Dependabot advisory dedupe~~
+14. More lockfile languages (Cargo / Go / Gem)

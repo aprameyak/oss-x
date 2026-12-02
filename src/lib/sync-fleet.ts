@@ -1,17 +1,14 @@
 import { activeContributorCount90d } from "./contributors";
-import {
-  dependabotToVulnCounts,
-  fetchDependabotAlerts,
-  mergeVulnCounts,
-} from "./dependabot";
+import { dependabotToHits, fetchDependabotAlerts } from "./dependabot";
 import { fetchRepoFile } from "./github-contents";
 import { daysSince, listOwnedPublicRepos } from "./github";
 import { parsePackageLock, parseRequirementsTxt } from "./lockfiles";
-import { aggregateSeverities, queryOsv } from "./osv";
+import { osvToHits, queryOsv } from "./osv";
 import { medianFirstResponseDays } from "./response-time";
 import { compareQueue } from "./scoring";
 import { scoreRepo } from "./score-repo";
 import type { Severity, TrackedRepo } from "./types";
+import { hitsToCounts, mergeVulnHits } from "./vuln-hits";
 
 async function vulnsForRepo(
   accessToken: string,
@@ -28,19 +25,19 @@ async function vulnsForRepo(
     ...(req ? parseRequirementsTxt(req) : []),
   ];
 
-  let fromOsv: { severity: Severity; count: number }[] = [];
+  let fromOsv: ReturnType<typeof osvToHits> = [];
   if (packages.length > 0) {
     try {
-      fromOsv = aggregateSeverities(await queryOsv(packages));
+      fromOsv = osvToHits(await queryOsv(packages));
     } catch {
       fromOsv = [];
     }
   }
 
-  const fromBot = dependabotToVulnCounts(
+  const fromBot = dependabotToHits(
     await fetchDependabotAlerts(accessToken, owner, name),
   );
-  return mergeVulnCounts(fromOsv, fromBot);
+  return hitsToCounts(mergeVulnHits(fromOsv, fromBot));
 }
 
 async function mapPool<T, R>(
