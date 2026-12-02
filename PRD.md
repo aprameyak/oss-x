@@ -52,7 +52,7 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 
 **Done (thin/full p0):** OAuth, sync, scores, queue, snooze, OSV, detail, Gemini confirm drafts, CI  
 
-**Next:** (none queued)  
+**Next:** crates outdated majors  
 
 **Later:** (none)  
 
@@ -86,3 +86,5 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 24. ~~App install / setup UI~~
 25. ~~Resync + copy digest~~
 26. ~~PyPI outdated major count~~
+27. ~~Language / sort filters + watched-first deep sync~~
+28. Crates outdated majors
