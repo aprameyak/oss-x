@@ -1,4 +1,5 @@
 import type { Severity } from "./types";
+import type { VulnHit } from "./vuln-hits";
 
 type Alert = {
   state?: string;
@@ -14,6 +15,22 @@ function mapSeverity(raw: string | undefined): Severity {
   if (s === "high") return "high";
   if (s === "medium" || s === "moderate") return "moderate";
   return "low";
+}
+
+export function dependabotToHits(alerts: Alert[]): VulnHit[] {
+  const out: VulnHit[] = [];
+  let fallback = 0;
+  for (const a of alerts) {
+    if (a.state && a.state !== "open") continue;
+    const ghsa = a.security_advisory?.ghsa_id?.trim();
+    const id = ghsa || `dependabot:${fallback}`;
+    fallback += 1;
+    out.push({
+      id,
+      severity: mapSeverity(a.security_advisory?.severity),
+    });
+  }
+  return out;
 }
 
 export function dependabotToVulnCounts(
@@ -60,20 +77,3 @@ export async function fetchDependabotAlerts(
   return (await res.json()) as Alert[];
 }
 
-export function mergeVulnCounts(
-  a: { severity: Severity; count: number }[],
-  b: { severity: Severity; count: number }[],
-): { severity: Severity; count: number }[] {
-  const counts: Record<Severity, number> = {
-    critical: 0,
-    high: 0,
-    moderate: 0,
-    low: 0,
-  };
-  for (const row of [...a, ...b]) {
-    counts[row.severity] += row.count;
-  }
-  return (Object.keys(counts) as Severity[])
-    .filter((k) => counts[k] > 0)
-    .map((severity) => ({ severity, count: counts[severity] }));
-}
