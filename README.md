@@ -1,5 +1,5 @@
 # oss-x
 
-Maintainer triage for a fleet of GitHub repos: what’s rotting, why, what to do this week.
+Triage for GitHub repos you maintain.
 
-See [PRD.md](./PRD.md).
+[PRD.md](./PRD.md)
