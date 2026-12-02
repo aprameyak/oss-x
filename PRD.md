@@ -1,8 +1,8 @@
-# oss-… — product brief
+# oss-x — product brief
 
-**Status:** building. Repo is `oss-x` while the real `oss-<name>` is undecided.  
+**Status:** building  
 **License:** MIT  
-**Name:** `oss-<name>` — X is still a placeholder. Prefix stays **oss-**.
+**Name:** **oss-x** (final)
 
 ---
 
@@ -41,7 +41,7 @@ Core triage works with **no** Gemini key. Issue drafting is the only AI piece, a
 
 ## How the pieces connect
 
-Repos list is the source of truth.
+Repo list is the source of truth.
 
 - Lockfiles → packages → vulns → **debt**  
 - Issue/PR timing + backlog vs active people → **load**  
@@ -50,12 +50,6 @@ Repos list is the source of truth.
 - Top risks can prefill issue drafts (title/body/labels). Same safety ideas as the existing reusable issue action you already have: skip near-duplicate titles, fixed label allowlist only, retry on rate limits. Maintainer hits confirm before anything is created.
 
 Adding a repo once should fill the rest. No re-typing response times or vuln counts by hand. Manual entry is not the happy path.
-
----
-
-## Old experiments
-
-There were small Express prototypes (health log, repo list, dep list, debt log) and a reusable issue workflow. This product replaces that *job*, not by pasting five UIs into tabs. When we eventually ship, archive those repos with a pointer — not before this brief is approved. Don’t name them in public docs or commits.
 
 ---
 
@@ -103,11 +97,11 @@ Mobile: queue must be usable; fat package tables can stay desktop-first. Email c
 
 ## Marketing
 
-One landing: final `oss-<name>`, one sentence, one CTA, one real screenshot of the queue. No hero feature-card grid. Do not ship pages branded “oss-X”.
+Landing: **oss-x**, one sentence, one CTA, one real screenshot of the queue. No hero feature-card grid.
 
 Short “how it works” (connect → rank → act). Docs for self-host, scoring, Gemini free key for issue drafts. Changelog. Link to GitHub.
 
-Pitch shape: *shows which of your repos are rotting and helps you open the right issues before they get worse* — lead with the real `oss-` name once chosen.
+Pitch: *oss-x shows which of your repos are rotting and helps you open the right issues before they get worse.*
 
 ---
 
@@ -142,7 +136,7 @@ Dogfood this on your own fleet for a couple weeks before calling it launched.
 
 ## In / out
 
-**In for first useful version**
+**In for first useful version (p0)**
 
 - Fleet sync, JS/TS + Python lockfiles, debt/load/freshness/urgency  
 - Queue + repo detail + advisories blast radius  
@@ -150,20 +144,19 @@ Dogfood this on your own fleet for a couple weeks before calling it launched.
 - Confirmed issue drafts on Gemini free tier  
 - MIT + basic docs + CI  
 
-**Next**
+**Next (p1)**
 
 - Orgs via GitHub App, more languages, Dependabot import, custom thresholds, density/accent, README badge  
 
-**Later / maybe**
+**Later / maybe (p2)**
 
 - Auto upgrade PRs (gated hard), Slack, history charts  
 
 **Out**
 
 - SSO / SBOM compliance suite  
-- Rewriting contributor-onboarding products into this  
 - Silent AI issue bots  
-- Keeping the old prototypes as the product  
+- Shipping disconnected CRUD prototypes as the product  
 
 ---
 
@@ -178,7 +171,6 @@ Scope creep into “Snyk but worse” — two ecosystems until this actually get
 
 ## Open
 
-- **Fill in `oss-<name>`** (X is not final — need a real second word)  
 - OAuth vs GitHub App for v1  
 - Public-only repos first?  
 - Keep the issue workflow as an external reusable action vs folding a compatible copy into the monorepo  
