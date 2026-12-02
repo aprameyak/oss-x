@@ -3,6 +3,8 @@ import { dependabotToHits, fetchDependabotAlerts } from "./dependabot";
 import { fetchRepoFile } from "./github-contents";
 import { daysSince, listOwnedPublicRepos } from "./github";
 import { collectPackagesFromFiles } from "./collect-packages";
+import type { LockedPackage } from "./lockfiles";
+import { countNpmOutdatedMajors } from "./outdated";
 import { osvToHits, queryOsv } from "./osv";
 import { medianFirstResponseDays } from "./response-time";
 import { compareQueue } from "./scoring";
@@ -11,12 +13,15 @@ import { loadThresholdsFromEnv } from "./thresholds";
 import type { Severity, TrackedRepo } from "./types";
 import { hitsToCounts, mergeVulnHits } from "./vuln-hits";
 
-async function vulnsForRepo(
+async function signalsForRepo(
   accessToken: string,
   owner: string,
   name: string,
-): Promise<{ severity: Severity; count: number }[]> {
-  const packages = await collectPackagesFromFiles((path) =>
+): Promise<{
+  vulns: { severity: Severity; count: number }[];
+  outdatedMajors: number;
+}> {
+  const packages: LockedPackage[] = await collectPackagesFromFiles((path) =>
     fetchRepoFile(accessToken, owner, name, path),
   );
 
@@ -32,7 +37,17 @@ async function vulnsForRepo(
   const fromBot = dependabotToHits(
     await fetchDependabotAlerts(accessToken, owner, name),
   );
-  return hitsToCounts(mergeVulnHits(fromOsv, fromBot));
+  let outdatedMajors = 0;
+  try {
+    outdatedMajors = await countNpmOutdatedMajors(packages);
+  } catch {
+    outdatedMajors = 0;
+  }
+
+  return {
+    vulns: hitsToCounts(mergeVulnHits(fromOsv, fromBot)),
+    outdatedMajors,
+  };
 }
 
 async function mapPool<T, R>(
@@ -66,9 +81,9 @@ export async function syncFleetFromGitHub(
 
   const tracked = await mapPool(refs, 4, async (ref) => {
     const deep = deepBudget.has(ref.id);
-    const vulns = deep
-      ? await vulnsForRepo(accessToken, ref.owner, ref.name)
-      : [];
+    const signals = deep
+      ? await signalsForRepo(accessToken, ref.owner, ref.name)
+      : { vulns: [], outdatedMajors: 0 };
     const responseDays = deep
       ? await medianFirstResponseDays(accessToken, ref.owner, ref.name)
       : 0;
@@ -78,8 +93,8 @@ export async function syncFleetFromGitHub(
     const scores = scoreRepo(
       {
         daysSincePush: daysSince(ref.pushedAt),
-        vulns,
-        outdatedMajors: 0,
+        vulns: signals.vulns,
+        outdatedMajors: signals.outdatedMajors,
         medianFirstResponseDays: responseDays,
         openBacklog: ref.openIssues,
         activeContributors90d: contributors,
