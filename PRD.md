@@ -51,7 +51,7 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 
 **Done (thin/full p0):** OAuth, sync, scores, queue, snooze, OSV, detail, Gemini confirm drafts, CI  
 
-**Next:** active contributor count, repo picker  
+**Next:** repo picker  
 
 **Later:** org App, more languages, thresholds, badge, email, history  
 
@@ -69,5 +69,5 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 8. ~~Faster sync cache~~  
 9. ~~Real first-response load signal~~  
 10. ~~Dependabot alert import~~
-11. Active contributor count
+11. ~~Active contributor count~~
 12. Repo picker (subset of fleet)

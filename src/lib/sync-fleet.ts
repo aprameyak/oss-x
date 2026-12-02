@@ -1,3 +1,4 @@
+import { activeContributorCount90d } from "./contributors";
 import {
   dependabotToVulnCounts,
   fetchDependabotAlerts,
@@ -78,13 +79,16 @@ export async function syncFleetFromGitHub(
     const responseDays = deep
       ? await medianFirstResponseDays(accessToken, ref.owner, ref.name)
       : 0;
+    const contributors = deep
+      ? await activeContributorCount90d(accessToken, ref.owner, ref.name)
+      : 1;
     const scores = scoreRepo({
       daysSincePush: daysSince(ref.pushedAt),
       vulns,
       outdatedMajors: 0,
       medianFirstResponseDays: responseDays,
       openBacklog: ref.openIssues,
-      activeContributors90d: 1,
+      activeContributors90d: contributors,
     });
     return {
       ...ref,
