@@ -60,7 +60,7 @@ Next.js, Vercel hobby ok, GitHub OAuth (App at p1), Turso free, cron, OSV + GitH
 
 ## Repo hygiene
 
-LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI: lint, types, tests. Dependabot. Semver tags. No code comments. Issues on GitHub only.
+LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI: lint, types, tests. Dependabot. Semver tags. No code comments — none, including dummy/TODO/section banners. Issues on GitHub only.
 
 ## Scope
 
