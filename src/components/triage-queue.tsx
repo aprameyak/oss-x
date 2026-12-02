@@ -11,6 +11,7 @@ import {
   urgencyDelta,
   type ScoreHistory,
 } from "@/lib/history";
+import { filterByOwner, uniqueOwners } from "@/lib/owners";
 import { loadFlag } from "@/lib/scoring";
 import {
   SNOOZE_STORAGE_KEY,
@@ -93,6 +94,7 @@ export function TriageQueue({
     DEFAULT_LOAD_THRESHOLDS,
   );
   const [history, setHistory] = useState<ScoreHistory>([]);
+  const [ownerFilter, setOwnerFilter] = useState<string>("");
 
   useEffect(() => {
     setSnoozes(readSnoozes());
@@ -107,11 +109,14 @@ export function TriageQueue({
     setHistory(next);
   }, [mode, repos]);
 
+  const owners = useMemo(() => uniqueOwners(repos), [repos]);
+
   const visible = useMemo(() => {
-    const base = filterWatched(repos, watchIds, watchingOnly);
+    const owned = filterByOwner(repos, ownerFilter || null);
+    const base = filterWatched(owned, watchIds, watchingOnly);
     if (showSnoozed) return base;
     return base.filter((repo) => !isSnoozed(snoozes, repo.id));
-  }, [repos, snoozes, showSnoozed, watchIds, watchingOnly]);
+  }, [repos, snoozes, showSnoozed, watchIds, watchingOnly, ownerFilter]);
 
   function onSnooze(repoId: string) {
     const next = snoozeForDays(snoozes, repoId, 7);
@@ -154,7 +159,24 @@ export function TriageQueue({
           {visible.length} shown
           {watchIds.length > 0 ? ` · ${watchIds.length} watched` : ""}
         </p>
-        <div className="flex flex-wrap gap-3 text-sm text-[var(--muted)]">
+        <div className="flex flex-wrap items-center gap-3 text-sm text-[var(--muted)]">
+          {owners.length > 1 ? (
+            <label className="flex items-center gap-2">
+              Owner
+              <select
+                className="rounded-md border border-[var(--line)] bg-transparent px-2 py-1 text-[var(--fg)]"
+                value={ownerFilter}
+                onChange={(e) => setOwnerFilter(e.target.value)}
+              >
+                <option value="">All</option>
+                {owners.map((owner) => (
+                  <option key={owner} value={owner}>
+                    {owner}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           <button
             type="button"
             className="underline-offset-2 hover:underline"

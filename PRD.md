@@ -42,7 +42,7 @@ Next.js, GitHub OAuth, OSV, Gemini free (drafts only), React, Tailwind.
 - Gemini server-side; create needs confirm  
 - Digest only on explicit click; no silent mail  
 - No silent issues, no auto PRs  
-- Public owned non-forks first  
+- Public owned + org-member non-forks first  
 
 ## Hygiene
 
@@ -54,7 +54,7 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 
 **Next:** (none queued)  
 
-**Later:** org App  
+**Later:** GitHub App install flow  
 
 **Out:** Slack, SSO/SBOM, silent bots, auto PRs  
 
@@ -78,3 +78,4 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 16. ~~Maintainer badge~~
 17. ~~Email digest (manual Resend)~~
 18. ~~Score history (local)~~
+19. ~~Org membership repos + owner filter~~
