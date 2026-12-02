@@ -26,11 +26,11 @@ Shown in-app.
 | Signal | Meaning |
 |---|---|
 | Freshness | Days since push (100 within ~14d, 0 by ~180d) |
-| Debt | Weighted vulns + outdated majors, capped 0–100 |
-| Load | First-response lag + backlog / active contributors |
+| Debt | Weighted vulns + outdated majors, capped 0–100 (critical weighted hard) |
+| Load | First-response lag + backlog / active contributors (0 contributors ≠ 1) |
 | Urgency | `0.45·debt + 0.35·load + 0.20·(100 − freshness)` |
 
-Critical vulns always badge. Load warns if first response > 7d or backlog > 50.
+Queue sort: **criticals first**, then urgency. Critical always badges. Load warns if first response > 7d or backlog > 50.
 
 ## UI
 
@@ -64,9 +64,11 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI: lint, types, tests
 
 ## Scope
 
-**p0:** auth, fleet sync, JS/TS + Python, scores, queue, repo page, advisories, snooze, theme, email digest, confirmed Gemini drafts, CI, docs  
+**p0 thin (first useful):** OAuth + repo pick + sync push/issue/PR signals → freshness/load queue, critical pin when advisories exist, open on GitHub, snooze, theme, CI, docs  
 
-**p1:** org App, more languages, Dependabot import, thresholds, README badge  
+**p0 full:** + JS/TS + Python lockfiles, OSV advisories, repo detail, confirmed Gemini drafts  
+
+**p1:** org App, more languages, Dependabot import, thresholds, README badge, email digest  
 
 **p2:** history charts only  
 
