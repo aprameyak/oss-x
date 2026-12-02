@@ -52,9 +52,9 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 
 **Done (thin/full p0):** OAuth, sync, scores, queue, snooze, OSV, detail, Gemini confirm drafts, CI  
 
-**Next:** (none queued)  
+**Next:** GitHub App install flow  
 
-**Later:** GitHub App install flow  
+**Later:** (none)  
 
 **Out:** Slack, SSO/SBOM, silent bots, auto PRs  
 
@@ -81,3 +81,5 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 19. ~~Org membership repos + owner filter~~
 20. ~~pnpm / Poetry / Composer lockfiles~~
 21. ~~yarn.lock (v1)~~
+22. ~~npm outdated major count~~
+23. GitHub App install flow
