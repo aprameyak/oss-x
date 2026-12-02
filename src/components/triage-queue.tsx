@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { CraftIssueButton } from "@/components/craft-issue";
 import {
@@ -93,14 +94,12 @@ export function TriageQueue({
             >
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <a
-                    href={repo.htmlUrl}
+                  <Link
+                    href={`/app/repos/${repo.owner}/${repo.name}`}
                     className="font-medium hover:underline"
-                    target="_blank"
-                    rel="noreferrer"
                   >
                     {repo.owner}/{repo.name}
-                  </a>
+                  </Link>
                   {scores?.critical ? (
                     <span className="text-xs font-medium uppercase tracking-wide text-[var(--danger)]">
                       critical

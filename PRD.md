@@ -88,4 +88,6 @@ Locked for thin p0: OAuth App, public owned non-fork repos first.
 4. ~~Snooze (7d, local)~~  
 5. ~~OSV advisories on lockfiles~~  
 6. ~~Confirmed Gemini issue drafts~~  
+7. Repo detail page  
+
 
