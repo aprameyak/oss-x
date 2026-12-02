@@ -1,4 +1,6 @@
-export type Severity = "critical" | "high" | "moderate" | "low";
+import type { Severity } from "./types";
+
+export type { Severity };
 
 const SEV_WEIGHT: Record<Severity, number> = {
   critical: 10,
