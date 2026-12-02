@@ -1,9 +1,31 @@
+import { auth } from "@/auth";
+import { AuthButtons } from "@/components/auth-buttons";
 import { SiteHeader } from "@/components/site-header";
 import { TriageQueue } from "@/components/triage-queue";
+import { authConfigured } from "@/lib/github";
 import { sampleFleet } from "@/lib/sample-fleet";
+import { syncFleetFromGitHub } from "@/lib/sync-fleet";
 
-export default function TriagePage() {
-  const repos = sampleFleet();
+export const dynamic = "force-dynamic";
+
+export default async function TriagePage() {
+  const session = authConfigured() ? await auth() : null;
+  const token = session?.accessToken;
+
+  let mode: "sample" | "live" = "sample";
+  let repos = sampleFleet();
+  let error: string | null = null;
+
+  if (token) {
+    try {
+      repos = await syncFleetFromGitHub(token);
+      mode = "live";
+    } catch {
+      error = "Could not load repos from GitHub.";
+      repos = sampleFleet();
+      mode = "sample";
+    }
+  }
 
   return (
     <>
@@ -16,9 +38,18 @@ export default function TriagePage() {
               Criticals first, then urgency.
             </p>
           </div>
-          <p className="text-sm text-[var(--muted)]">GitHub not connected</p>
+          <AuthButtons signedIn={Boolean(session)} />
         </header>
-        <TriageQueue repos={repos} mode="sample" />
+        {error ? (
+          <p className="mb-4 text-sm text-[var(--danger)]">{error}</p>
+        ) : null}
+        {mode === "live" && repos.length === 0 ? (
+          <p className="text-sm text-[var(--muted)]">
+            No public non-fork repos on this account.
+          </p>
+        ) : (
+          <TriageQueue repos={repos} mode={mode} />
+        )}
       </main>
     </>
   );
