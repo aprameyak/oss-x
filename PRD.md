@@ -51,7 +51,7 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 
 **Done (thin/full p0):** OAuth, sync, scores, queue, snooze, OSV, detail, Gemini confirm drafts, CI  
 
-**Next:** sync cache, first-response load, Dependabot import  
+**Next:** active contributor count, repo picker  
 
 **Later:** org App, more languages, thresholds, badge, email, history  
 
