@@ -88,6 +88,9 @@ Locked for thin p0: OAuth App, public owned non-fork repos first.
 4. ~~Snooze (7d, local)~~  
 5. ~~OSV advisories on lockfiles~~  
 6. ~~Confirmed Gemini issue drafts~~  
-7. Repo detail page  
+7. ~~Repo detail page~~  
+8. Faster sync cache (avoid double OSV fetch)  
+9. Real first-response load signal  
+10. Dependabot alert import  
 
 
