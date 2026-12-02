@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 import { AuthButtons } from "@/components/auth-buttons";
-import { SendDigestButton } from "@/components/send-digest";
+import { QueueActions } from "@/components/queue-actions";
 import { SiteHeader } from "@/components/site-header";
 import { TriageQueue } from "@/components/triage-queue";
 import { resolveAccessToken } from "@/lib/access-token";
@@ -46,8 +46,10 @@ export default async function TriagePage() {
         ) : null}
         {mode === "live" ? (
           <div className="mb-4">
-            <SendDigestButton
-              enabled={Boolean(session?.accessToken) && resendConfigured()}
+            <QueueActions
+              repos={repos}
+              resyncEnabled={Boolean(token)}
+              emailEnabled={Boolean(session?.accessToken) && resendConfigured()}
             />
           </div>
         ) : null}
