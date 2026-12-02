@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import {
   parseCargoLock,
+  parseComposerLock,
   parseGemfileLock,
   parseGoSum,
   parsePackageLock,
+  parsePoetryLock,
+  parsePnpmLock,
   parseRequirementsTxt,
 } from "./lockfiles";
 
@@ -83,6 +86,46 @@ assert.ok(
       p.name === "activesupport" &&
       p.version === "7.1.3.2" &&
       p.ecosystem === "RubyGems",
+  ),
+);
+
+const pnpm = parsePnpmLock(`
+lockfileVersion: '9.0'
+packages:
+  lodash@4.17.21:
+    resolution: {integrity: sha512-x}
+  '@scope/pkg@1.2.3':
+    resolution: {integrity: sha512-y}
+`);
+assert.equal(pnpm.length, 2);
+assert.ok(pnpm.some((p) => p.name === "lodash" && p.version === "4.17.21"));
+assert.ok(pnpm.some((p) => p.name === "@scope/pkg"));
+
+const poetry = parsePoetryLock(`
+[[package]]
+name = "requests"
+version = "2.31.0"
+
+[[package]]
+name = "flask"
+version = "3.0.0"
+`);
+assert.equal(poetry.length, 2);
+assert.ok(poetry.some((p) => p.ecosystem === "PyPI" && p.name === "requests"));
+
+const composer = parseComposerLock(
+  JSON.stringify({
+    packages: [{ name: "symfony/http-foundation", version: "v6.4.0" }],
+    "packages-dev": [{ name: "phpunit/phpunit", version: "10.5.0" }],
+  }),
+);
+assert.equal(composer.length, 2);
+assert.ok(
+  composer.some(
+    (p) =>
+      p.name === "symfony/http-foundation" &&
+      p.version === "6.4.0" &&
+      p.ecosystem === "Packagist",
   ),
 );
 

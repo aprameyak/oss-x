@@ -2,13 +2,7 @@ import { activeContributorCount90d } from "./contributors";
 import { dependabotToHits, fetchDependabotAlerts } from "./dependabot";
 import { fetchRepoFile } from "./github-contents";
 import { daysSince, listOwnedPublicRepos } from "./github";
-import {
-  parseCargoLock,
-  parseGemfileLock,
-  parseGoSum,
-  parsePackageLock,
-  parseRequirementsTxt,
-} from "./lockfiles";
+import { collectPackagesFromFiles } from "./collect-packages";
 import { osvToHits, queryOsv } from "./osv";
 import { medianFirstResponseDays } from "./response-time";
 import { compareQueue } from "./scoring";
@@ -22,21 +16,9 @@ async function vulnsForRepo(
   owner: string,
   name: string,
 ): Promise<{ severity: Severity; count: number }[]> {
-  const lock =
-    (await fetchRepoFile(accessToken, owner, name, "package-lock.json")) ??
-    (await fetchRepoFile(accessToken, owner, name, "npm-shrinkwrap.json"));
-  const req = await fetchRepoFile(accessToken, owner, name, "requirements.txt");
-  const cargo = await fetchRepoFile(accessToken, owner, name, "Cargo.lock");
-  const goSum = await fetchRepoFile(accessToken, owner, name, "go.sum");
-  const gem = await fetchRepoFile(accessToken, owner, name, "Gemfile.lock");
-
-  const packages = [
-    ...(lock ? parsePackageLock(lock) : []),
-    ...(req ? parseRequirementsTxt(req) : []),
-    ...(cargo ? parseCargoLock(cargo) : []),
-    ...(goSum ? parseGoSum(goSum) : []),
-    ...(gem ? parseGemfileLock(gem) : []),
-  ];
+  const packages = await collectPackagesFromFiles((path) =>
+    fetchRepoFile(accessToken, owner, name, path),
+  );
 
   let fromOsv: ReturnType<typeof osvToHits> = [];
   if (packages.length > 0) {

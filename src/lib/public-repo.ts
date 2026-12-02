@@ -1,11 +1,5 @@
+import { collectPackagesFromFiles } from "./collect-packages";
 import { daysSince } from "./github";
-import {
-  parseCargoLock,
-  parseGemfileLock,
-  parseGoSum,
-  parsePackageLock,
-  parseRequirementsTxt,
-} from "./lockfiles";
 import { osvToHits, queryOsv } from "./osv";
 import { scoreRepo } from "./score-repo";
 import type { RepoScores } from "./types";
@@ -57,21 +51,9 @@ export async function scorePublicRepo(
   };
   if (meta.private) return null;
 
-  const lock =
-    (await fetchRaw(owner, name, "package-lock.json")) ??
-    (await fetchRaw(owner, name, "npm-shrinkwrap.json"));
-  const req = await fetchRaw(owner, name, "requirements.txt");
-  const cargo = await fetchRaw(owner, name, "Cargo.lock");
-  const goSum = await fetchRaw(owner, name, "go.sum");
-  const gem = await fetchRaw(owner, name, "Gemfile.lock");
-
-  const packages = [
-    ...(lock ? parsePackageLock(lock) : []),
-    ...(req ? parseRequirementsTxt(req) : []),
-    ...(cargo ? parseCargoLock(cargo) : []),
-    ...(goSum ? parseGoSum(goSum) : []),
-    ...(gem ? parseGemfileLock(gem) : []),
-  ];
+  const packages = await collectPackagesFromFiles((path) =>
+    fetchRaw(owner, name, path),
+  );
 
   let vulns: { severity: "critical" | "high" | "moderate" | "low"; count: number }[] =
     [];

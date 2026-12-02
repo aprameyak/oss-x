@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx src/lib/scoring.test.ts && tsx src/lib/why.test.ts && tsx src/lib/score-repo.test.ts && tsx src/lib/sample-fleet.test.ts && tsx src/lib/github.test.ts && tsx src/lib/snooze.test.ts && tsx src/lib/lockfiles.test.ts && tsx src/lib/osv.test.ts && tsx src/lib/issue-craft.test.ts && tsx src/lib/fleet-cache.test.ts && tsx src/lib/response-time.test.ts && tsx src/lib/dependabot.test.ts && tsx src/lib/contributors.test.ts && tsx src/lib/watchlist.test.ts && tsx src/lib/vuln-hits.test.ts && tsx src/lib/thresholds.test.ts && tsx src/lib/badge.test.ts && tsx src/lib/public-repo.test.ts && tsx src/lib/digest.test.ts && tsx src/lib/history.test.ts && tsx src/lib/owners.test.ts",
+    "test": "tsx src/lib/scoring.test.ts && tsx src/lib/why.test.ts && tsx src/lib/score-repo.test.ts && tsx src/lib/sample-fleet.test.ts && tsx src/lib/github.test.ts && tsx src/lib/snooze.test.ts && tsx src/lib/lockfiles.test.ts && tsx src/lib/osv.test.ts && tsx src/lib/issue-craft.test.ts && tsx src/lib/fleet-cache.test.ts && tsx src/lib/response-time.test.ts && tsx src/lib/dependabot.test.ts && tsx src/lib/contributors.test.ts && tsx src/lib/watchlist.test.ts && tsx src/lib/vuln-hits.test.ts && tsx src/lib/thresholds.test.ts && tsx src/lib/badge.test.ts && tsx src/lib/public-repo.test.ts && tsx src/lib/digest.test.ts && tsx src/lib/history.test.ts && tsx src/lib/owners.test.ts && tsx src/lib/collect-packages.test.ts",
     "check": "npm test && npm run typecheck && npm run lint && npm run build"
   },
   "dependencies": {
