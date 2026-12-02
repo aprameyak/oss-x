@@ -79,3 +79,13 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI: lint, types, tests
 - External issue workflow vs in-repo copy  
 
 Locked for thin p0: OAuth App, public owned non-fork repos first.  
+
+## Milestones
+
+1. ~~Critical pin + scoring~~  
+2. ~~Sample queue UI~~  
+3. ~~OAuth + live fleet sync~~  
+4. Snooze (7d, local)  
+5. OSV advisories on lockfiles  
+6. Confirmed Gemini issue drafts  
+

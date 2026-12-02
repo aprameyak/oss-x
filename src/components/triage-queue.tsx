@@ -1,4 +1,30 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import {
+  SNOOZE_STORAGE_KEY,
+  clearSnooze,
+  isSnoozed,
+  pruneSnoozes,
+  snoozeForDays,
+  type SnoozeMap,
+} from "@/lib/snooze";
 import type { TrackedRepo } from "@/lib/types";
+
+function readSnoozes(): SnoozeMap {
+  try {
+    const raw = window.localStorage.getItem(SNOOZE_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as SnoozeMap;
+    return pruneSnoozes(parsed);
+  } catch {
+    return {};
+  }
+}
+
+function writeSnoozes(map: SnoozeMap) {
+  window.localStorage.setItem(SNOOZE_STORAGE_KEY, JSON.stringify(map));
+}
 
 export function TriageQueue({
   repos,
@@ -7,6 +33,30 @@ export function TriageQueue({
   repos: TrackedRepo[];
   mode: "sample" | "live";
 }) {
+  const [snoozes, setSnoozes] = useState<SnoozeMap>({});
+  const [showSnoozed, setShowSnoozed] = useState(false);
+
+  useEffect(() => {
+    setSnoozes(readSnoozes());
+  }, []);
+
+  const visible = useMemo(() => {
+    if (showSnoozed) return repos;
+    return repos.filter((repo) => !isSnoozed(snoozes, repo.id));
+  }, [repos, snoozes, showSnoozed]);
+
+  function onSnooze(repoId: string) {
+    const next = snoozeForDays(snoozes, repoId, 7);
+    setSnoozes(next);
+    writeSnoozes(next);
+  }
+
+  function onWake(repoId: string) {
+    const next = clearSnooze(snoozes, repoId);
+    setSnoozes(next);
+    writeSnoozes(next);
+  }
+
   return (
     <div className="flex flex-col gap-3">
       {mode === "sample" ? (
@@ -14,9 +64,25 @@ export function TriageQueue({
           Sample fleet — not your GitHub data.
         </p>
       ) : null}
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-[var(--muted)]">
+          {visible.length} shown
+          {repos.length !== visible.length
+            ? ` · ${repos.length - visible.length} snoozed`
+            : ""}
+        </p>
+        <button
+          type="button"
+          className="text-sm text-[var(--muted)] underline-offset-2 hover:underline"
+          onClick={() => setShowSnoozed((v) => !v)}
+        >
+          {showSnoozed ? "Hide snoozed" : "Show snoozed"}
+        </button>
+      </div>
       <ul className="divide-y divide-[var(--line)] border border-[var(--line)]">
-        {repos.map((repo) => {
+        {visible.map((repo) => {
           const scores = repo.scores;
+          const snoozed = isSnoozed(snoozes, repo.id);
           return (
             <li
               key={repo.id}
@@ -42,12 +108,17 @@ export function TriageQueue({
                       high load
                     </span>
                   ) : null}
+                  {snoozed ? (
+                    <span className="text-xs font-medium uppercase tracking-wide text-[var(--muted)]">
+                      snoozed
+                    </span>
+                  ) : null}
                 </div>
                 <p className="text-sm text-[var(--muted)]">
                   {scores?.why ?? "—"}
                 </p>
               </div>
-              <div className="flex shrink-0 items-center gap-4 text-sm">
+              <div className="flex shrink-0 items-center gap-2 text-sm">
                 <span className="mono text-[var(--muted)]">
                   {scores ? scores.urgency : "—"}
                 </span>
@@ -59,6 +130,23 @@ export function TriageQueue({
                 >
                   Open
                 </a>
+                {snoozed ? (
+                  <button
+                    type="button"
+                    className="rounded-md border border-[var(--line)] px-3 py-1.5"
+                    onClick={() => onWake(repo.id)}
+                  >
+                    Wake
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="rounded-md border border-[var(--line)] px-3 py-1.5"
+                    onClick={() => onSnooze(repo.id)}
+                  >
+                    Snooze 7d
+                  </button>
+                )}
               </div>
             </li>
           );
