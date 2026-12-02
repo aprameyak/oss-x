@@ -26,7 +26,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`}>
-      <body className="antialiased">{children}</body>
+      <body className={`${sans.className} antialiased`}>{children}</body>
     </html>
   );
 }
