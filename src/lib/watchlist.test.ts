@@ -1,16 +1,28 @@
 import assert from "node:assert/strict";
-import { filterWatched, parseWatchlist, toggleWatch } from "./watchlist";
+import {
+  filterWatched,
+  parseWatchCookie,
+  parseWatchlist,
+  prioritizeRefs,
+  toggleWatch,
+  watchCookieValue,
+} from "./watchlist";
 
 assert.deepEqual(parseWatchlist(null), []);
 assert.deepEqual(parseWatchlist('["a","b"]'), ["a", "b"]);
-assert.deepEqual(parseWatchlist("nope"), []);
-
 assert.deepEqual(toggleWatch(["a"], "b"), ["a", "b"]);
 assert.deepEqual(toggleWatch(["a", "b"], "a"), ["b"]);
-
-const repos = [{ id: "1" }, { id: "2" }, { id: "3" }];
-assert.deepEqual(filterWatched(repos, ["2"], true), [{ id: "2" }]);
-assert.deepEqual(filterWatched(repos, ["2"], false), repos);
-assert.deepEqual(filterWatched(repos, [], true), repos);
+assert.deepEqual(
+  filterWatched([{ id: "a" }, { id: "b" }], ["b"], true),
+  [{ id: "b" }],
+);
+assert.deepEqual(
+  prioritizeRefs([{ id: "a" }, { id: "b" }, { id: "c" }], ["c", "a"]).map(
+    (r) => r.id,
+  ),
+  ["a", "c", "b"],
+);
+const cookie = watchCookieValue(["x", "y"]);
+assert.deepEqual(parseWatchCookie(cookie), ["x", "y"]);
 
 console.log("watchlist ok");

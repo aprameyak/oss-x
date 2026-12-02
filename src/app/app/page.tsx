@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { auth } from "@/auth";
 import { AuthButtons } from "@/components/auth-buttons";
 import { QueueActions } from "@/components/queue-actions";
@@ -9,12 +10,15 @@ import { geminiConfigured } from "@/lib/gemini";
 import { authConfigured } from "@/lib/github";
 import { resendConfigured } from "@/lib/resend";
 import { sampleFleet } from "@/lib/sample-fleet";
+import { WATCHLIST_COOKIE, parseWatchCookie } from "@/lib/watchlist";
 
 export const dynamic = "force-dynamic";
 
 export default async function TriagePage() {
   const session = authConfigured() ? await auth() : null;
   const token = await resolveAccessToken(session?.accessToken);
+  const jar = await cookies();
+  const preferIds = parseWatchCookie(jar.get(WATCHLIST_COOKIE)?.value);
 
   let mode: "sample" | "live" = "sample";
   let repos = sampleFleet();
@@ -22,7 +26,7 @@ export default async function TriagePage() {
 
   if (token) {
     try {
-      repos = await getFleet(token);
+      repos = await getFleet(token, Date.now(), { preferIds });
       mode = "live";
     } catch {
       error = "Could not load repos from GitHub.";

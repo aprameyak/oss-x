@@ -11,6 +11,12 @@ import {
   urgencyDelta,
   type ScoreHistory,
 } from "@/lib/history";
+import {
+  filterByLanguage,
+  sortRepos,
+  uniqueLanguages,
+  type SortKey,
+} from "@/lib/filters";
 import { filterByOwner, uniqueOwners } from "@/lib/owners";
 import { loadFlag } from "@/lib/scoring";
 import {
@@ -30,10 +36,12 @@ import {
 } from "@/lib/thresholds";
 import type { TrackedRepo } from "@/lib/types";
 import {
+  WATCHLIST_COOKIE,
   WATCHLIST_STORAGE_KEY,
   filterWatched,
   parseWatchlist,
   toggleWatch,
+  watchCookieValue,
 } from "@/lib/watchlist";
 
 function readSnoozes(): SnoozeMap {
@@ -57,6 +65,7 @@ function readWatch(): string[] {
 
 function writeWatch(ids: string[]) {
   window.localStorage.setItem(WATCHLIST_STORAGE_KEY, JSON.stringify(ids));
+  document.cookie = `${WATCHLIST_COOKIE}=${watchCookieValue(ids)}; path=/; max-age=31536000; samesite=lax`;
 }
 
 function readThresholds(): LoadThresholds {
@@ -95,10 +104,14 @@ export function TriageQueue({
   );
   const [history, setHistory] = useState<ScoreHistory>([]);
   const [ownerFilter, setOwnerFilter] = useState<string>("");
+  const [languageFilter, setLanguageFilter] = useState<string>("");
+  const [sortKey, setSortKey] = useState<SortKey>("urgency");
 
   useEffect(() => {
     setSnoozes(readSnoozes());
-    setWatchIds(readWatch());
+    const watches = readWatch();
+    setWatchIds(watches);
+    writeWatch(watches);
     setThresholds(readThresholds());
     if (mode !== "live") {
       setHistory(readHistory());
@@ -110,13 +123,26 @@ export function TriageQueue({
   }, [mode, repos]);
 
   const owners = useMemo(() => uniqueOwners(repos), [repos]);
+  const languages = useMemo(() => uniqueLanguages(repos), [repos]);
 
   const visible = useMemo(() => {
     const owned = filterByOwner(repos, ownerFilter || null);
-    const base = filterWatched(owned, watchIds, watchingOnly);
-    if (showSnoozed) return base;
-    return base.filter((repo) => !isSnoozed(snoozes, repo.id));
-  }, [repos, snoozes, showSnoozed, watchIds, watchingOnly, ownerFilter]);
+    const langed = filterByLanguage(owned, languageFilter || null);
+    const base = filterWatched(langed, watchIds, watchingOnly);
+    const awake = showSnoozed
+      ? base
+      : base.filter((repo) => !isSnoozed(snoozes, repo.id));
+    return sortRepos(awake, sortKey);
+  }, [
+    repos,
+    snoozes,
+    showSnoozed,
+    watchIds,
+    watchingOnly,
+    ownerFilter,
+    languageFilter,
+    sortKey,
+  ]);
 
   function onSnooze(repoId: string) {
     const next = snoozeForDays(snoozes, repoId, 7);
@@ -177,6 +203,36 @@ export function TriageQueue({
               </select>
             </label>
           ) : null}
+          {languages.length > 1 ? (
+            <label className="flex items-center gap-2">
+              Lang
+              <select
+                className="rounded-md border border-[var(--line)] bg-transparent px-2 py-1 text-[var(--fg)]"
+                value={languageFilter}
+                onChange={(e) => setLanguageFilter(e.target.value)}
+              >
+                <option value="">All</option>
+                {languages.map((lang) => (
+                  <option key={lang} value={lang}>
+                    {lang}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          <label className="flex items-center gap-2">
+            Sort
+            <select
+              className="rounded-md border border-[var(--line)] bg-transparent px-2 py-1 text-[var(--fg)]"
+              value={sortKey}
+              onChange={(e) => setSortKey(e.target.value as SortKey)}
+            >
+              <option value="urgency">urgency</option>
+              <option value="debt">debt</option>
+              <option value="load">load</option>
+              <option value="freshness">freshness</option>
+            </select>
+          </label>
           <button
             type="button"
             className="underline-offset-2 hover:underline"

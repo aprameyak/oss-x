@@ -12,6 +12,7 @@ import { scoreRepo } from "./score-repo";
 import { loadThresholdsFromEnv } from "./thresholds";
 import type { Severity, TrackedRepo } from "./types";
 import { hitsToCounts, mergeVulnHits } from "./vuln-hits";
+import { prioritizeRefs } from "./watchlist";
 
 async function signalsForRepo(
   accessToken: string,
@@ -74,8 +75,12 @@ async function mapPool<T, R>(
 
 export async function syncFleetFromGitHub(
   accessToken: string,
+  opts: { preferIds?: string[] } = {},
 ): Promise<TrackedRepo[]> {
-  const refs = await listFleetRepos(accessToken);
+  const refs = prioritizeRefs(
+    await listFleetRepos(accessToken),
+    opts.preferIds ?? [],
+  );
   const deepBudget = new Set(refs.slice(0, 15).map((r) => r.id));
   const thresholds = loadThresholdsFromEnv();
 
