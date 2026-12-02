@@ -51,9 +51,9 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 
 **Done (thin/full p0):** OAuth, sync, scores, queue, snooze, OSV, detail, Gemini confirm drafts, CI  
 
-**Next:** maintainer badge  
+**Next:** email digest  
 
-**Later:** org App, email, history  
+**Later:** org App, history  
 
 **Out:** Slack, SSO/SBOM, silent bots, auto PRs  
 
@@ -74,4 +74,5 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 13. ~~OSV + Dependabot advisory dedupe~~
 14. ~~More lockfile languages (Cargo / Go / Gem)~~
 15. ~~Tunable load thresholds~~
-16. Maintainer badge
+16. ~~Maintainer badge~~
+17. Email digest
