@@ -18,6 +18,8 @@ Optional load flags: `OSSX_LOAD_RESPONSE_DAYS` (default 7) and `OSSX_LOAD_BACKLO
 
 Optional digest email: set `RESEND_API_KEY` and `RESEND_FROM`, then re-auth so the session includes `user:email`. Send is manual from triage (no silent mail).
 
+Optional GitHub App (manual install): set `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY` (PEM; `\n` ok), and `GITHUB_APP_INSTALLATION_ID`. Used when no OAuth session is present.
+
 ## Finding work
 
 - Start with [`good first issue`](https://github.com/aprameyak/oss-x/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).

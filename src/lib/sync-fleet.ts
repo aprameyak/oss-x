@@ -1,7 +1,7 @@
 import { activeContributorCount90d } from "./contributors";
 import { dependabotToHits, fetchDependabotAlerts } from "./dependabot";
 import { fetchRepoFile } from "./github-contents";
-import { daysSince, listOwnedPublicRepos } from "./github";
+import { daysSince, listFleetRepos } from "./github";
 import { collectPackagesFromFiles } from "./collect-packages";
 import type { LockedPackage } from "./lockfiles";
 import { countNpmOutdatedMajors } from "./outdated";
@@ -75,7 +75,7 @@ async function mapPool<T, R>(
 export async function syncFleetFromGitHub(
   accessToken: string,
 ): Promise<TrackedRepo[]> {
-  const refs = await listOwnedPublicRepos(accessToken);
+  const refs = await listFleetRepos(accessToken);
   const deepBudget = new Set(refs.slice(0, 15).map((r) => r.id));
   const thresholds = loadThresholdsFromEnv();
 
