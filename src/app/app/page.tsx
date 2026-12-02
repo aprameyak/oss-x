@@ -52,7 +52,7 @@ export default async function TriagePage() {
         ) : null}
         {mode === "live" && repos.length === 0 ? (
           <p className="text-sm text-[var(--muted)]">
-            No public non-fork repos on this account.
+            No public non-fork personal or org repos on this account.
           </p>
         ) : (
           <TriageQueue

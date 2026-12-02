@@ -30,7 +30,7 @@ export async function listOwnedPublicRepos(
 
   while (page <= 5) {
     const url = new URL("https://api.github.com/user/repos");
-    url.searchParams.set("affiliation", "owner");
+    url.searchParams.set("affiliation", "owner,organization_member");
     url.searchParams.set("visibility", "public");
     url.searchParams.set("sort", "pushed");
     url.searchParams.set("per_page", "100");

@@ -12,7 +12,7 @@ npm run check
 
 Fill `.env.local` only as needed. Never commit secrets.
 
-For GitHub login, create an OAuth App (callback `/api/auth/callback/github`) and set `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and `AUTH_SECRET`. Re-auth after scope changes (`security_events` for Dependabot alerts).
+For GitHub login, create an OAuth App (callback `/api/auth/callback/github`) and set `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and `AUTH_SECRET`. Re-auth after scope changes (`security_events` for Dependabot, `read:org` for org membership repos, `user:email` for digest).
 
 Optional load flags: `OSSX_LOAD_RESPONSE_DAYS` (default 7) and `OSSX_LOAD_BACKLOG` (default 50). The triage UI can override these locally.
 
