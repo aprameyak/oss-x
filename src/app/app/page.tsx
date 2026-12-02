@@ -6,6 +6,10 @@ import { TriageQueue } from "@/components/triage-queue";
 import { getFleet } from "@/lib/fleet-cache";
 import { geminiConfigured } from "@/lib/gemini";
 import { authConfigured } from "@/lib/github";
+import {
+  fetchInstallationToken,
+  githubAppConfigured,
+} from "@/lib/github-app";
 import { resendConfigured } from "@/lib/resend";
 import { sampleFleet } from "@/lib/sample-fleet";
 
@@ -13,7 +17,14 @@ export const dynamic = "force-dynamic";
 
 export default async function TriagePage() {
   const session = authConfigured() ? await auth() : null;
-  const token = session?.accessToken;
+  let token = session?.accessToken;
+  if (!token && githubAppConfigured()) {
+    try {
+      token = await fetchInstallationToken();
+    } catch {
+      token = undefined;
+    }
+  }
 
   let mode: "sample" | "live" = "sample";
   let repos = sampleFleet();

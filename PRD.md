@@ -52,9 +52,9 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 
 **Done (thin/full p0):** OAuth, sync, scores, queue, snooze, OSV, detail, Gemini confirm drafts, CI  
 
-**Next:** GitHub App install flow  
+**Next:** (none queued)  
 
-**Later:** (none)  
+**Later:** marketplace install UI  
 
 **Out:** Slack, SSO/SBOM, silent bots, auto PRs  
 
@@ -82,4 +82,4 @@ LICENSE, README, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY. CI. No code comments.
 20. ~~pnpm / Poetry / Composer lockfiles~~
 21. ~~yarn.lock (v1)~~
 22. ~~npm outdated major count~~
-23. GitHub App install flow
+23. ~~GitHub App installation token (manual env)~~
