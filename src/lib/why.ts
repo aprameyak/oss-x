@@ -1,13 +1,18 @@
+import type { LoadThresholds } from "./thresholds";
+import { DEFAULT_LOAD_THRESHOLDS } from "./thresholds";
 import type { Severity } from "./types";
 
-export function whyLine(input: {
-  criticalCount: number;
-  topSeverity: Severity | null;
-  medianFirstResponseDays: number;
-  openBacklog: number;
-  daysSincePush: number;
-  outdatedMajors: number;
-}): string {
+export function whyLine(
+  input: {
+    criticalCount: number;
+    topSeverity: Severity | null;
+    medianFirstResponseDays: number;
+    openBacklog: number;
+    daysSincePush: number;
+    outdatedMajors: number;
+  },
+  thresholds: LoadThresholds = DEFAULT_LOAD_THRESHOLDS,
+): string {
   if (input.criticalCount > 0) {
     return input.criticalCount === 1
       ? "1 critical advisory"
@@ -16,10 +21,10 @@ export function whyLine(input: {
   if (input.topSeverity === "high") {
     return "high severity deps";
   }
-  if (input.medianFirstResponseDays > 7) {
+  if (input.medianFirstResponseDays > thresholds.responseDays) {
     return `first response ~${Math.round(input.medianFirstResponseDays)}d`;
   }
-  if (input.openBacklog > 50) {
+  if (input.openBacklog > thresholds.backlog) {
     return `${input.openBacklog} open issues/prs`;
   }
   if (input.daysSincePush > 90) {

@@ -1,3 +1,5 @@
+import type { LoadThresholds } from "./thresholds";
+import { DEFAULT_LOAD_THRESHOLDS } from "./thresholds";
 import type { Severity } from "./types";
 
 const SEV_WEIGHT: Record<Severity, number> = {
@@ -58,13 +60,16 @@ export function urgencyScore(
   return Math.round(0.45 * d + 0.35 * l + 0.2 * (100 - f));
 }
 
-export function loadFlag(input: {
-  medianFirstResponseDays: number;
-  openBacklog: number;
-}): "high" | "low" {
+export function loadFlag(
+  input: {
+    medianFirstResponseDays: number;
+    openBacklog: number;
+  },
+  thresholds: LoadThresholds = DEFAULT_LOAD_THRESHOLDS,
+): "high" | "low" {
   if (
-    finiteNonNeg(input.medianFirstResponseDays) > 7 ||
-    finiteNonNeg(input.openBacklog) > 50
+    finiteNonNeg(input.medianFirstResponseDays) > thresholds.responseDays ||
+    finiteNonNeg(input.openBacklog) > thresholds.backlog
   ) {
     return "high";
   }

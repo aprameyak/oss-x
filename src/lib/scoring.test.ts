@@ -64,6 +64,20 @@ assert.equal(
   loadFlag({ medianFirstResponseDays: 2, openBacklog: 51 }),
   "high",
 );
+assert.equal(
+  loadFlag(
+    { medianFirstResponseDays: 8, openBacklog: 10 },
+    { responseDays: 14, backlog: 50 },
+  ),
+  "low",
+);
+assert.equal(
+  loadFlag(
+    { medianFirstResponseDays: 2, openBacklog: 40 },
+    { responseDays: 7, backlog: 30 },
+  ),
+  "high",
+);
 
 const abandoned = loadScore({
   medianFirstResponseDays: 2,

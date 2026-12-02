@@ -13,6 +13,7 @@ import { osvToHits, queryOsv } from "./osv";
 import { medianFirstResponseDays } from "./response-time";
 import { compareQueue } from "./scoring";
 import { scoreRepo } from "./score-repo";
+import { loadThresholdsFromEnv } from "./thresholds";
 import type { Severity, TrackedRepo } from "./types";
 import { hitsToCounts, mergeVulnHits } from "./vuln-hits";
 
@@ -79,6 +80,7 @@ export async function syncFleetFromGitHub(
 ): Promise<TrackedRepo[]> {
   const refs = await listOwnedPublicRepos(accessToken);
   const deepBudget = new Set(refs.slice(0, 15).map((r) => r.id));
+  const thresholds = loadThresholdsFromEnv();
 
   const tracked = await mapPool(refs, 4, async (ref) => {
     const deep = deepBudget.has(ref.id);
@@ -91,19 +93,23 @@ export async function syncFleetFromGitHub(
     const contributors = deep
       ? await activeContributorCount90d(accessToken, ref.owner, ref.name)
       : 1;
-    const scores = scoreRepo({
-      daysSincePush: daysSince(ref.pushedAt),
-      vulns,
-      outdatedMajors: 0,
-      medianFirstResponseDays: responseDays,
-      openBacklog: ref.openIssues,
-      activeContributors90d: contributors,
-    });
+    const scores = scoreRepo(
+      {
+        daysSincePush: daysSince(ref.pushedAt),
+        vulns,
+        outdatedMajors: 0,
+        medianFirstResponseDays: responseDays,
+        openBacklog: ref.openIssues,
+        activeContributors90d: contributors,
+      },
+      thresholds,
+    );
     return {
       ...ref,
       scores,
       packages: [],
       snoozedUntil: null,
+      medianFirstResponseDays: deep ? responseDays : null,
     } satisfies TrackedRepo;
   });
 

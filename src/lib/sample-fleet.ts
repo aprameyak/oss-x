@@ -97,6 +97,7 @@ export function sampleFleet(): TrackedRepo[] {
         scores,
         packages: [],
         snoozedUntil: null,
+        medianFirstResponseDays: r.medianFirstResponseDays,
       } satisfies TrackedRepo;
     })
     .sort((a, b) =>
