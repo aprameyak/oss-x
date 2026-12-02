@@ -2,6 +2,7 @@ import { fetchRepoFile } from "./github-contents";
 import { daysSince, listOwnedPublicRepos } from "./github";
 import { parsePackageLock, parseRequirementsTxt } from "./lockfiles";
 import { aggregateSeverities, queryOsv } from "./osv";
+import { medianFirstResponseDays } from "./response-time";
 import { compareQueue } from "./scoring";
 import { scoreRepo } from "./score-repo";
 import type { Severity, TrackedRepo } from "./types";
@@ -57,17 +58,21 @@ export async function syncFleetFromGitHub(
   accessToken: string,
 ): Promise<TrackedRepo[]> {
   const refs = await listOwnedPublicRepos(accessToken);
-  const vulnBudget = new Set(refs.slice(0, 15).map((r) => r.id));
+  const deepBudget = new Set(refs.slice(0, 15).map((r) => r.id));
 
   const tracked = await mapPool(refs, 4, async (ref) => {
-    const vulns = vulnBudget.has(ref.id)
+    const deep = deepBudget.has(ref.id);
+    const vulns = deep
       ? await vulnsForRepo(accessToken, ref.owner, ref.name)
       : [];
+    const responseDays = deep
+      ? await medianFirstResponseDays(accessToken, ref.owner, ref.name)
+      : 0;
     const scores = scoreRepo({
       daysSincePush: daysSince(ref.pushedAt),
       vulns,
       outdatedMajors: 0,
-      medianFirstResponseDays: 0,
+      medianFirstResponseDays: responseDays,
       openBacklog: ref.openIssues,
       activeContributors90d: 1,
     });
